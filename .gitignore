@@ -7,6 +7,10 @@ helix-importer-ui
 .DS_Store
 *.bak
 .idea
+Thumbs.db
+*.log
+.env
+.env.*
 
 # Ensure these files are tracked
 !CLAUDE.md

@@ -11,13 +11,52 @@
  */
 
 :root {
-  /* colors */
-  --background-color: white;
-  --light-color: #f8f8f8;
-  --dark-color: #505050;
-  --text-color: #131313;
-  --link-color: #3b63fb;
-  --link-hover-color: #1d3ecf;
+  /* brand palette */
+  --color-lime: #9dff57;
+  --color-lime-hover: #86e844;
+  --color-forest: #1f2a1c;
+  --color-mint: #e9fbdc;
+  --color-sand: #c9b8a6;
+  --color-black: #131313;
+  --color-white: #fff;
+  --color-grey-100: #f8f8f8;
+  --color-grey-500: #6b6b6b;
+  --color-grey-700: #505050;
+  --color-sale: #e5484d;
+  --color-sale-hover: #c93a3f;
+
+  /* semantic colors (use these in blocks) */
+  --background-color: var(--color-white);
+  --light-color: var(--color-grey-100);
+  --dark-color: var(--color-grey-700);
+  --text-color: var(--color-black);
+  --text-muted-color: var(--color-grey-500);
+  --link-color: var(--color-black);
+  --link-hover-color: var(--color-grey-700);
+  --accent-color: var(--color-lime);
+  --accent-hover-color: var(--color-lime-hover);
+  --surface-dark-color: var(--color-forest);
+  --surface-soft-color: var(--color-mint);
+  --surface-image-color: var(--color-sand);
+  --danger-color: var(--color-sale);
+  --danger-hover-color: var(--color-sale-hover);
+
+  /* spacing scale */
+  --space-xs: 4px;
+  --space-s: 8px;
+  --space-m: 16px;
+  --space-l: 24px;
+  --space-xl: 40px;
+  --space-xxl: 64px;
+
+  /* radius */
+  --radius-s: 8px;
+  --radius-card: 16px;
+  --radius-pill: 999px;
+
+  /* layout */
+  --content-max-width: 1200px;
+  --card-gap: 16px;
 
   /* fonts */
   --body-font-family: roboto, roboto-fallback, sans-serif;
@@ -85,7 +124,7 @@ body.appear {
 }
 
 header {
-  height: var(--nav-height);
+  min-height: var(--nav-height);
 }
 
 header .header,
@@ -179,8 +218,8 @@ button.button {
   max-width: 100%;
   margin: 0;
   border: 2px solid transparent;
-  border-radius: 2.4em;
-  padding: 0.5em 1.2em;
+  border-radius: var(--radius-pill);
+  padding: 0.6em 1.4em;
   font: inherit;
   font-weight: 500;
   line-height: 1.25;
@@ -197,20 +236,21 @@ button.button:disabled {
   pointer-events: none;
 }
 
+/* primary: lime pill */
 a.button.primary,
 button.button.primary {
-  border-color: var(--text-color);
-  background-color: var(--text-color);
-  color: var(--background-color);
+  border-color: var(--accent-color);
+  background-color: var(--accent-color);
+  color: var(--text-color);
 }
 
 a.button.primary:hover,
 a.button.primary:focus-visible,
 button.button.primary:hover,
 button.button.primary:focus-visible {
-  border-color: var(--dark-color);
-  background-color: var(--dark-color);
-  color: var(--light-color);
+  border-color: var(--accent-hover-color);
+  background-color: var(--accent-hover-color);
+  color: var(--text-color);
 }
 
 a.button.primary[aria-disabled="true"],
@@ -251,11 +291,11 @@ button.button.secondary:disabled:focus-visible {
   color: var(--dark-color);
 }
 
-/* high-impact call-to-action */
+/* accent: solid black pill (e.g. Add to cart) */
 a.button.accent,
 button.button.accent {
-  border-color: var(--link-color);
-  background-color: var(--link-color);
+  border-color: var(--text-color);
+  background-color: var(--text-color);
   color: var(--background-color);
 }
 
@@ -263,8 +303,9 @@ a.button.accent:hover,
 a.button.accent:focus-visible,
 button.button.accent:hover,
 button.button.accent:focus-visible {
-  border-color: var(--link-hover-color);
-  background-color: var(--link-hover-color);
+  border-color: var(--dark-color);
+  background-color: var(--dark-color);
+  color: var(--background-color);
 }
 
 a.button.accent[aria-disabled="true"],
@@ -273,6 +314,34 @@ a.button.accent[aria-disabled="true"]:focus-visible,
 button.button.accent:disabled,
 button.button.accent:disabled:hover,
 button.button.accent:disabled:focus-visible {
+  background-color: var(--light-color);
+  border-color: var(--light-color);
+  color: var(--dark-color);
+}
+
+/* danger: destructive actions (e.g. remove from cart) */
+a.button.danger,
+button.button.danger {
+  border-color: var(--danger-color);
+  background-color: var(--danger-color);
+  color: var(--background-color);
+}
+
+a.button.danger:hover,
+a.button.danger:focus-visible,
+button.button.danger:hover,
+button.button.danger:focus-visible {
+  border-color: var(--danger-hover-color);
+  background-color: var(--danger-hover-color);
+  color: var(--background-color);
+}
+
+a.button.danger[aria-disabled="true"],
+a.button.danger[aria-disabled="true"]:hover,
+a.button.danger[aria-disabled="true"]:focus-visible,
+button.button.danger:disabled,
+button.button.danger:disabled:hover,
+button.button.danger:disabled:focus-visible {
   background-color: var(--light-color);
   border-color: var(--light-color);
   color: var(--dark-color);
@@ -301,7 +370,7 @@ main > .section {
 }
 
 main > .section > div {
-  max-width: 1200px;
+  max-width: var(--content-max-width);
   margin: auto;
   padding: 0 24px;
 }
@@ -318,8 +387,45 @@ main > .section:first-of-type {
 
 /* section metadata */
 main .section.light,
-main .section.highlight {
+main .section.highlight,
+main .section.dark,
+main .section.soft {
   background-color: var(--light-color);
   margin: 0;
-  padding: 40px 0;
+  padding: var(--space-xl) 0;
+}
+
+main .section.dark {
+  background-color: var(--surface-dark-color);
+  color: var(--color-white);
+}
+
+main .section.dark h1,
+main .section.dark h2,
+main .section.dark h3 {
+  color: var(--accent-color);
+}
+
+main .section.soft {
+  background-color: var(--surface-soft-color);
+}
+
+/* badge atom, e.g. "New" */
+.badge {
+  display: inline-block;
+  padding: var(--space-xs) var(--space-s);
+  border-radius: var(--radius-s);
+  background-color: var(--surface-soft-color);
+  font-size: var(--body-font-size-xs);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* muted and danger text helpers */
+.text-muted {
+  color: var(--text-muted-color);
+}
+
+.text-danger {
+  color: var(--danger-color);
 }

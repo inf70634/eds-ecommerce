@@ -102,14 +102,26 @@ export default async function decorate(block) {
   nav.id = 'nav';
   while (fragment.firstElementChild) nav.append(fragment.firstElementChild);
 
-  const classes = ['brand', 'sections', 'tools'];
+  const classes = ['brand', 'sections', 'tools', 'announcement'];
   classes.forEach((c, i) => {
     const section = nav.children[i];
     if (section) section.classList.add(`nav-${c}`);
   });
 
+  // optional 4th section: dismissible announcement bar shown above the nav
+  const announcement = nav.querySelector('.nav-announcement');
+  if (announcement) {
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'nav-announcement-close';
+    close.setAttribute('aria-label', 'Close announcement');
+    close.innerHTML = '<span aria-hidden="true">&times;</span>';
+    close.addEventListener('click', () => announcement.remove());
+    announcement.append(close);
+  }
+
   const navBrand = nav.querySelector('.nav-brand');
-  const brandLink = navBrand.querySelector('.button');
+  const brandLink = navBrand?.querySelector('.button');
   if (brandLink) {
     brandLink.className = '';
     brandLink.closest('.button-container').className = '';
@@ -155,6 +167,7 @@ export default async function decorate(block) {
 
   const navWrapper = document.createElement('div');
   navWrapper.className = 'nav-wrapper';
+  if (announcement) navWrapper.append(announcement);
   navWrapper.append(nav);
   block.append(navWrapper);
 }

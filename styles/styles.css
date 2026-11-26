@@ -444,7 +444,7 @@ main .section.section-heading h2 {
   display: none;
 }
 
-.carousel-track > * {
+main .carousel-track > * {
   scroll-snap-align: start;
 }
 
@@ -537,4 +537,215 @@ main .section.section-heading h2 {
 
 .text-danger {
   color: var(--danger-color);
+}
+
+/* visually hidden but read by screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* product card molecule (see scripts/product-card.js) */
+.product-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  min-width: 0;
+}
+
+.product-card-image {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background-color: var(--surface-image-color);
+}
+
+.product-card-image picture,
+.product-card-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-card-image img {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.product-card-image.is-loaded img {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card-image.is-loaded img {
+    transition: none;
+  }
+}
+
+/* skeleton cards while products load (see createProductSkeleton) */
+.product-card-skeleton .product-card-image,
+.skeleton-line {
+  background-color: var(--color-grey-200);
+}
+
+.skeleton-line {
+  display: block;
+  width: 80%;
+  height: 14px;
+  border-radius: var(--radius-s);
+}
+
+.skeleton-line.short {
+  width: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .product-card-skeleton {
+    animation: skeleton-pulse 1.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes skeleton-pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+
+.product-card-badge {
+  position: absolute;
+  top: var(--space-s);
+  left: var(--space-s);
+}
+
+.product-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.product-card-body > p {
+  margin: 0;
+  font-size: var(--body-font-size-xs);
+}
+
+.product-card-name {
+  margin: 0;
+  font-family: var(--body-font-family);
+  font-size: var(--body-font-size-s);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.product-card-name a:any-link {
+  color: var(--text-color);
+  text-decoration: none;
+}
+
+.product-card-name a:hover {
+  text-decoration: underline;
+}
+
+.product-card-name a:focus-visible {
+  outline: none;
+}
+
+/* the name link covers the whole card, so the card itself is clickable */
+.product-card.has-link .product-card-name a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+}
+
+.product-card.has-link .product-card-name a:focus-visible::after {
+  outline: 2px solid var(--text-color);
+  outline-offset: 4px;
+}
+
+.product-card-body > .product-card-price {
+  font-size: var(--body-font-size-s);
+  font-weight: 500;
+}
+
+.product-card-rating {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.product-card-stars::before {
+  content: '★★★★★' / '';
+  background: linear-gradient(90deg, var(--text-color) calc(var(--rating) * 20%), var(--color-grey-200) 0);
+  background-clip: text;
+  color: transparent;
+  letter-spacing: 2px;
+}
+
+.product-card-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.product-card-swatch {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--color-grey-200);
+  border-radius: var(--radius-pill);
+  background-color: var(--swatch);
+}
+
+/* buttons sit above the stretched name link */
+.product-card .product-card-add {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin-top: auto;
+}
+
+.product-card-wishlist {
+  position: absolute;
+  top: var(--space-s);
+  right: var(--space-s);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: 0;
+  background-color: var(--background-color);
+  color: var(--text-color);
+  cursor: pointer;
+}
+
+.product-card-wishlist svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+}
+
+.product-card-wishlist[aria-pressed='true'] svg {
+  fill: var(--danger-color);
+  stroke: var(--danger-color);
+}
+
+.product-card-wishlist:focus-visible {
+  outline: 2px solid var(--text-color);
+  outline-offset: 2px;
 }

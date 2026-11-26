@@ -1,8 +1,58 @@
 import { getMetadata } from '../../scripts/aem.js';
+import { getCartCount, CART_EVENT } from '../../scripts/cart.js';
+import { getWishlist, WISHLIST_EVENT } from '../../scripts/wishlist.js';
 import { loadFragment } from '../fragment/fragment.js';
 
 // media query match that indicates mobile/tablet width
 const isDesktop = window.matchMedia('(min-width: 900px)');
+
+/**
+ * Adds a count badge to a tools icon and keeps it in sync with a store event.
+ * @param {HTMLElement} host The link or button holding the icon
+ * @param {Function} getCount Returns the current count
+ * @param {string} eventName Store change event
+ * @param {string} label Accessible name, e.g. "Cart"
+ */
+function addCountBadge(host, getCount, eventName, label) {
+  host.classList.add('nav-badge-host');
+  const badge = document.createElement('span');
+  badge.className = 'nav-badge';
+  // the count is part of the host's accessible name instead
+  badge.setAttribute('aria-hidden', 'true');
+  host.append(badge);
+  const interactive = host.matches('a, button');
+  const update = () => {
+    const count = getCount();
+    badge.textContent = count > 99 ? '99+' : count;
+    badge.hidden = !count;
+    if (interactive) {
+      host.setAttribute('aria-label', count ? `${label}, ${count} ${count === 1 ? 'item' : 'items'}` : label);
+    }
+  };
+  update();
+  window.addEventListener(eventName, update);
+}
+
+/**
+ * Turns the cart icon into a button that opens the mini cart drawer.
+ * The drawer code loads on first click, so it costs nothing on page load.
+ * @param {Element} nav The nav element
+ */
+function setupCart(nav) {
+  const icon = nav.querySelector('.nav-tools .icon-cart');
+  if (!icon) return;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'nav-cart';
+  button.setAttribute('aria-haspopup', 'dialog');
+  (icon.closest('a') || icon).replaceWith(button);
+  button.append(icon);
+  addCountBadge(button, getCartCount, CART_EVENT, 'Cart');
+  button.addEventListener('click', async () => {
+    const { default: openCartDrawer } = await import('../../scripts/cart-drawer.js');
+    openCartDrawer(button);
+  });
+}
 
 /**
  * Closes the open nav dropdown (desktop) or the nav menu (mobile) on Escape
@@ -164,6 +214,12 @@ export default async function decorate(block) {
   // prevent mobile nav behavior on window resize
   toggleMenu(nav, navSections, isDesktop.matches);
   isDesktop.addEventListener('change', () => toggleMenu(nav, navSections, isDesktop.matches));
+
+  setupCart(nav);
+  const wishlistIcon = nav.querySelector('.nav-tools .icon-heart');
+  if (wishlistIcon) {
+    addCountBadge(wishlistIcon.closest('a') || wishlistIcon, () => getWishlist().length, WISHLIST_EVENT, 'Wishlist');
+  }
 
   const navWrapper = document.createElement('div');
   navWrapper.className = 'nav-wrapper';

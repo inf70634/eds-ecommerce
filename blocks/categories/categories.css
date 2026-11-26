@@ -49,6 +49,13 @@
   color: var(--text-color);
 }
 
+.categories .categories-card-name .categories-card-count {
+  display: block;
+  color: var(--text-muted-color);
+  font-size: var(--body-font-size-xs);
+  font-weight: 400;
+}
+
 .categories .categories-card-name a:hover {
   text-decoration: underline;
 }

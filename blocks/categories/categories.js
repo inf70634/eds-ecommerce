@@ -2,7 +2,9 @@ import { createOptimizedPicture } from '../../scripts/aem.js';
 import { getCategories } from '../../scripts/products.js';
 import initCarousel from '../../scripts/carousel.js';
 
-function createCard({ name, image, link }) {
+function createCard({
+  name, image, link, count,
+}) {
   const item = document.createElement('li');
   item.className = 'categories-card has-link';
 
@@ -21,6 +23,11 @@ function createCard({ name, image, link }) {
   const anchor = document.createElement('a');
   anchor.href = link;
   anchor.textContent = name;
+  // part of the link text, so screen readers read "Plants, 12 products" together
+  const total = document.createElement('span');
+  total.className = 'categories-card-count';
+  total.textContent = ` ${count} ${count === 1 ? 'product' : 'products'}`;
+  anchor.append(total);
   label.append(anchor);
 
   item.append(picture, label);

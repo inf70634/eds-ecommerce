@@ -1,5 +1,26 @@
 const DATA_PATH = '/data';
 const cache = new Map();
+const priceFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
+/**
+ * @param {number} value Price
+ * @returns {string} Price formatted in the store currency
+ */
+export function formatPrice(value) {
+  return priceFormat.format(value);
+}
+
+/**
+ * @param {string} text Any label, e.g. "Garden Tools"
+ * @returns {string} URL-safe slug, e.g. "garden-tools"
+ */
+export function slugify(text) {
+  return String(text)
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
 
 function toBoolean(value) {
   return String(value).trim().toLowerCase() === 'true';
@@ -54,36 +75,26 @@ export async function getProducts() {
 }
 
 /**
- * Derives categories from the products. The optional "categories" sheet
- * (name, image, link, order) only adds artwork, link and ordering.
- * @returns {Promise<object[]>} Categories with name, image, link and product count
+ * Derives categories from the products sheet alone, so there is nothing else to maintain.
+ * The category link is the lowercase name with spaces as dashes, e.g. "Garden Tools"
+ * becomes /shop?category=garden-tools. The card image is the first product's image.
+ * @returns {Promise<object[]>} Categories with name, slug, image, link and product count
  */
 export async function getCategories() {
-  const [products, meta] = await Promise.all([
-    getProducts(),
-    fetchSheet('categories').catch(() => []),
-  ]);
+  const products = await getProducts();
 
   const found = new Map();
   products.forEach((product) => {
     if (!product.category) return;
-    const key = product.category.toLowerCase();
-    const entry = found.get(key) || { name: product.category, count: 0, image: product.image };
+    const slug = slugify(product.category);
+    const entry = found.get(slug) || {
+      name: product.category, slug, count: 0, image: product.image,
+    };
     entry.count += 1;
-    found.set(key, entry);
+    found.set(slug, entry);
   });
 
-  const extras = new Map(meta.map((row) => [String(row.name || '').trim().toLowerCase(), row]));
-  return [...found.entries()]
-    .map(([key, entry]) => {
-      const extra = extras.get(key) || {};
-      return {
-        name: entry.name,
-        count: entry.count,
-        image: extra.image || entry.image,
-        link: extra.link || `/shop?category=${encodeURIComponent(key)}`,
-        order: extra.order ? toNumber(extra.order) : Number.MAX_SAFE_INTEGER,
-      };
-    })
-    .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
+  return [...found.values()]
+    .map((entry) => ({ ...entry, link: `/shop?category=${entry.slug}` }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }

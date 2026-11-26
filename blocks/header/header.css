@@ -287,13 +287,36 @@ header nav .nav-tools .default-content-wrapper > p {
 }
 
 header nav .nav-tools .icon {
-  width: 20px;
-  height: 20px;
+  width: 28px;
+  height: 28px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  cursor: pointer;
+}
+
+header nav .nav-tools .icon:hover {
+  transform: scale(1.15);
+  opacity: 0.7;
 }
 
 header nav .nav-tools a:any-link:hover {
   text-decoration: none;
   opacity: 0.7;
+}
+
+header nav .nav-tools a:any-link:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 4px;
+  border-radius: var(--radius-s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header nav .nav-tools .icon {
+    transition: none;
+  }
+
+  header nav .nav-tools .icon:hover {
+    transform: none;
+  }
 }
 
 /* announcement bar */

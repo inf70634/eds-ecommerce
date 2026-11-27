@@ -10,12 +10,13 @@ export const ROUTES = {
   search: '/search',
   contact: '/contact',
   nav: '/nav',
+  footer: '/footer',
 };
 
 export const SEARCH_INDEX_URL = '/query-index.json';
 export const SEARCH_INDEX_LIMIT = 1000;
 export const SEARCH_EXCLUDED_PATHS = [
-  ROUTES.nav, '/footer', ROUTES.cart, ROUTES.checkout, ROUTES.account,
+  ROUTES.nav, ROUTES.footer, ROUTES.cart, ROUTES.checkout, ROUTES.account,
   ROUTES.search, ROUTES.product, '/fragments', '/drafts', '/data',
 ];
 

@@ -60,7 +60,6 @@
   text-decoration: underline;
 }
 
-/* stretched link: the whole card is clickable */
 .categories .categories-card-name a::after {
   content: '';
   position: absolute;

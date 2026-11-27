@@ -1,5 +1,6 @@
-import { getProducts } from '../../scripts/products.js';
-import createProductCard, { createProductSkeleton } from '../../scripts/product-card.js';
+import createProductCard, { createProductSkeleton } from '../../scripts/components/product-card.js';
+import { getProducts } from '../../scripts/services/products.js';
+import { createElement, prefersReducedMotion } from '../../scripts/utils.js';
 
 const ROWS = 3;
 const FALLBACK_COLUMNS = 4;
@@ -11,55 +12,43 @@ const SORTS = {
 };
 let instance = 0;
 
-function element(tag, className, text) {
-  const el = document.createElement(tag);
-  if (className) el.className = className;
-  if (text !== undefined) el.textContent = text;
-  return el;
-}
-
-/**
- * Reads the column count from CSS so each page fills exactly three rows,
- * whatever the viewport.
- * @param {Element} list The grid
- * @returns {number} Products per page
- */
 function getPageSize(list) {
   const columns = parseInt(getComputedStyle(list).getPropertyValue('--columns'), 10);
   return (columns || FALLBACK_COLUMNS) * ROWS;
 }
 
 function createSort(id) {
-  const wrapper = element('div', 'best-sellers-sort');
-  const label = element('label', '', 'Sort by');
+  const label = createElement('label', '', 'Sort by');
   label.htmlFor = id;
-  const select = element('select');
-  select.id = id;
+
+  const select = createElement('select', '', '', { id });
   Object.entries(SORTS).forEach(([value, { label: text }]) => {
-    const option = element('option', '', text);
+    const option = createElement('option', '', text);
     option.value = value;
     select.append(option);
   });
+
+  const wrapper = createElement('div', 'best-sellers-sort');
   wrapper.append(label, select);
   return { wrapper, select };
 }
 
-/**
- * Category filters as toggle buttons. They filter the same list, so a button
- * group with aria-pressed fits better than tabs.
- */
 function createFilters(categories, listId, onChange) {
-  const group = element('div', 'best-sellers-filters');
-  group.setAttribute('role', 'group');
-  group.setAttribute('aria-label', 'Filter by category');
+  const group = createElement('div', 'best-sellers-filters', '', {
+    role: 'group',
+    'aria-label': 'Filter by category',
+  });
+
   ['All', ...categories].forEach((name, index) => {
-    const button = element('button', 'best-sellers-filter', name);
-    button.type = 'button';
+    const button = createElement('button', 'best-sellers-filter', name, {
+      type: 'button',
+      'aria-pressed': String(!index),
+      'aria-controls': listId,
+    });
     button.dataset.category = index ? name : '';
-    button.setAttribute('aria-pressed', String(!index));
-    button.setAttribute('aria-controls', listId);
     group.append(button);
   });
+
   group.addEventListener('click', (e) => {
     const button = e.target.closest('.best-sellers-filter');
     if (!button || button.getAttribute('aria-pressed') === 'true') return;
@@ -68,32 +57,25 @@ function createFilters(categories, listId, onChange) {
     });
     onChange(button.dataset.category);
   });
+
   return group;
 }
 
-/**
- * Decorates the best sellers block: a grid of products marked bestseller=true
- * in the products sheet, with category filters, sorting and "Load more".
- * Authors only add the block.
- * @param {Element} block The best sellers block element
- */
 export default async function decorate(block) {
   instance += 1;
   const id = `best-sellers-${instance}`;
 
-  const toolbar = element('div', 'best-sellers-toolbar');
   const { wrapper: sortWrapper, select } = createSort(`${id}-sort`);
   select.disabled = true;
+  const toolbar = createElement('div', 'best-sellers-toolbar');
   toolbar.append(sortWrapper);
 
-  const list = element('ul', 'best-sellers-list');
-  list.id = `${id}-list`;
+  const list = createElement('ul', 'best-sellers-list', '', { id: `${id}-list` });
   select.setAttribute('aria-controls', list.id);
 
-  // skeleton cards hold the space while the sheet loads, so the page does not jump
   block.setAttribute('aria-busy', 'true');
   block.replaceChildren(toolbar, list);
-  list.append(...Array.from({ length: getPageSize(list) }, () => createProductSkeleton()));
+  list.append(...Array.from({ length: getPageSize(list) }, createProductSkeleton));
 
   let products;
   try {
@@ -108,11 +90,12 @@ export default async function decorate(block) {
     return;
   }
 
-  const footer = element('div', 'best-sellers-footer');
-  const status = element('p', 'best-sellers-status text-muted');
-  const more = element('button', 'button secondary', 'Load more');
-  more.type = 'button';
-  more.setAttribute('aria-controls', list.id);
+  const status = createElement('p', 'best-sellers-status text-muted');
+  const more = createElement('button', 'button secondary', 'Load more', {
+    type: 'button',
+    'aria-controls': list.id,
+  });
+  const footer = createElement('div', 'best-sellers-footer');
   footer.append(status, more);
   block.append(footer);
 
@@ -149,19 +132,16 @@ export default async function decorate(block) {
       render();
     }));
   }
+
   select.disabled = false;
   select.addEventListener('change', render);
-
   render();
-  // announce later updates only, not the initial render
   status.setAttribute('aria-live', 'polite');
 
   more.addEventListener('click', () => {
     const [first] = showNext();
     if (!first) return;
-    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    first.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
-    // keep keyboard users on the first new product without a second, jumpy scroll
+    first.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
     first.querySelector('a, button:not(:disabled)')?.focus({ preventScroll: true });
   });
 }

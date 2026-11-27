@@ -1,44 +1,25 @@
-import { createOptimizedPicture } from '../../scripts/aem.js';
-import { getCategories } from '../../scripts/products.js';
-import initCarousel from '../../scripts/carousel.js';
+import initCarousel from '../../scripts/components/carousel.js';
+import { getCategories } from '../../scripts/services/products.js';
+import { appendImage, createElement } from '../../scripts/utils.js';
 
 function createCard({
   name, image, link, count,
 }) {
-  const item = document.createElement('li');
-  item.className = 'categories-card has-link';
+  const item = createElement('li', 'categories-card has-link');
 
-  // the name already describes the card, so the image is decorative
-  const picture = document.createElement('div');
-  picture.className = 'categories-card-image';
-  if (image) {
-    const optimized = createOptimizedPicture(image, '', false, [{ width: '750' }]);
-    // a missing image leaves the sand-colored placeholder instead of a broken icon
-    optimized.querySelector('img').addEventListener('error', () => optimized.remove());
-    picture.append(optimized);
-  }
+  const picture = createElement('div', 'categories-card-image');
+  if (image) appendImage(picture, image);
 
-  const label = document.createElement('p');
-  label.className = 'categories-card-name';
-  const anchor = document.createElement('a');
+  const anchor = createElement('a', '', name);
   anchor.href = link;
-  anchor.textContent = name;
-  // part of the link text, so screen readers read "Plants, 12 products" together
-  const total = document.createElement('span');
-  total.className = 'categories-card-count';
-  total.textContent = ` ${count} ${count === 1 ? 'product' : 'products'}`;
-  anchor.append(total);
+  anchor.append(createElement('span', 'categories-card-count', ` ${count} ${count === 1 ? 'product' : 'products'}`));
+  const label = createElement('p', 'categories-card-name');
   label.append(anchor);
 
   item.append(picture, label);
   return item;
 }
 
-/**
- * Decorates the categories block. Categories are derived from the products data,
- * so authors only add the block, with no rows.
- * @param {Element} block The categories block element
- */
 export default async function decorate(block) {
   let categories;
   try {
@@ -52,7 +33,7 @@ export default async function decorate(block) {
     return;
   }
 
-  const list = document.createElement('ul');
+  const list = createElement('ul');
   list.append(...categories.map(createCard));
   block.replaceChildren(list);
   initCarousel(block, list, 'categories');

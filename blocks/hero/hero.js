@@ -1,14 +1,6 @@
 const AUTOPLAY_MS = 2000;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-/**
- * Builds one slide from an authored row: the row's picture becomes the
- * background and the remaining cell content becomes the slide text.
- * @param {Element} row Authored block row
- * @param {number} index Slide index
- * @param {number} total Number of slides
- * @returns {Element} The slide element
- */
 function buildSlide(row, index, total) {
   const picture = row.querySelector('picture');
   const cells = [...row.children];
@@ -23,7 +15,6 @@ function buildSlide(row, index, total) {
   if (picture) {
     const img = picture.querySelector('img');
     if (img) {
-      // only the first slide image is on the LCP path
       img.loading = index === 0 ? 'eager' : 'lazy';
       if (index === 0) img.setAttribute('fetchpriority', 'high');
     }
@@ -38,11 +29,6 @@ function buildSlide(row, index, total) {
   return slide;
 }
 
-/**
- * Builds slider controls: progress buttons, counter and play/pause toggle.
- * @param {number} total Number of slides
- * @returns {Element} The controls element
- */
 function buildControls(total) {
   const controls = document.createElement('div');
   controls.className = 'hero-controls';
@@ -68,10 +54,6 @@ function buildControls(total) {
   return controls;
 }
 
-/**
- * Decorates the hero block as an accessible, auto-playing slider
- * @param {Element} block The hero block element
- */
 export default function decorate(block) {
   const rows = [...block.children];
   if (!rows.length) return;
@@ -128,7 +110,6 @@ export default function decorate(block) {
     stop();
     const playing = isPlaying();
     block.dataset.playing = playing;
-    // announce slide changes only when the user is in control
     list.setAttribute('aria-live', userPaused ? 'polite' : 'off');
     toggle.dataset.state = userPaused ? 'paused' : 'playing';
     toggle.setAttribute('aria-label', userPaused ? 'Play slideshow' : 'Pause slideshow');
@@ -145,7 +126,6 @@ export default function decorate(block) {
     sync();
   });
 
-  // pause while the pointer or keyboard focus is inside the slider
   block.addEventListener('mouseenter', () => { hovered = true; sync(); });
   block.addEventListener('mouseleave', () => { hovered = false; sync(); });
   block.addEventListener('focusin', () => { hovered = true; sync(); });

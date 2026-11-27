@@ -76,7 +76,6 @@
   margin-left: var(--space-s);
 }
 
-/* controls */
 .hero .hero-controls {
   position: absolute;
   right: var(--space-l);

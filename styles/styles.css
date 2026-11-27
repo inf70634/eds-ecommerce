@@ -11,7 +11,6 @@
  */
 
 :root {
-  /* brand palette */
   --color-lime: #9dff57;
   --color-lime-hover: #86e844;
   --color-forest: #1f2a1c;
@@ -25,8 +24,6 @@
   --color-grey-700: #505050;
   --color-sale: #e5484d;
   --color-sale-hover: #c93a3f;
-
-  /* semantic colors (use these in blocks) */
   --background-color: var(--color-white);
   --light-color: var(--color-grey-100);
   --dark-color: var(--color-grey-700);
@@ -41,46 +38,31 @@
   --surface-image-color: var(--color-sand);
   --danger-color: var(--color-sale);
   --danger-hover-color: var(--color-sale-hover);
-
-  /* spacing scale */
   --space-xs: 4px;
   --space-s: 8px;
   --space-m: 16px;
   --space-l: 24px;
   --space-xl: 40px;
   --space-xxl: 64px;
-
-  /* radius */
   --radius-s: 8px;
   --radius-card: 16px;
   --radius-pill: 999px;
-
-  /* layout */
   --content-max-width: 1200px;
   --card-gap: 16px;
-
-  /* fonts */
   --body-font-family: roboto, roboto-fallback, sans-serif;
   --heading-font-family: roboto-condensed, roboto-condensed-fallback, sans-serif;
-
-  /* body sizes */
   --body-font-size-m: 22px;
   --body-font-size-s: 19px;
   --body-font-size-xs: 17px;
-
-  /* heading sizes */
   --heading-font-size-xxl: 55px;
   --heading-font-size-xl: 44px;
   --heading-font-size-l: 34px;
   --heading-font-size-m: 27px;
   --heading-font-size-s: 24px;
   --heading-font-size-xs: 22px;
-
-  /* nav height */
   --nav-height: 64px;
 }
 
-/* fallback fonts */
 @font-face {
   font-family: roboto-condensed-fallback;
   size-adjust: 88.82%;
@@ -95,12 +77,9 @@
 
 @media (width >= 900px) {
   :root {
-    /* body sizes */
     --body-font-size-m: 18px;
     --body-font-size-s: 16px;
     --body-font-size-xs: 14px;
-
-    /* heading sizes */
     --heading-font-size-xxl: 45px;
     --heading-font-size-xl: 36px;
     --heading-font-size-l: 28px;
@@ -193,7 +172,6 @@ button {
   font: inherit;
 }
 
-/* links */
 a:any-link {
   color: var(--link-color);
   text-decoration: none;
@@ -205,7 +183,6 @@ a:hover {
   text-decoration: underline;
 }
 
-/* buttons */
 p.button-wrapper {
   margin: 12px 0;
 }
@@ -237,7 +214,6 @@ button.button:disabled {
   pointer-events: none;
 }
 
-/* primary: lime pill */
 a.button.primary,
 button.button.primary {
   border-color: var(--accent-color);
@@ -292,7 +268,6 @@ button.button.secondary:disabled:focus-visible {
   color: var(--dark-color);
 }
 
-/* accent: solid black pill (e.g. Add to cart) */
 a.button.accent,
 button.button.accent {
   border-color: var(--text-color);
@@ -320,7 +295,6 @@ button.button.accent:disabled:focus-visible {
   color: var(--dark-color);
 }
 
-/* danger: destructive actions (e.g. remove from cart) */
 a.button.danger,
 button.button.danger {
   border-color: var(--danger-color);
@@ -365,7 +339,6 @@ main img {
   width: 100%;
 }
 
-/* sections */
 main > .section {
   margin: 40px 0;
 }
@@ -386,7 +359,6 @@ main > .section:first-of-type {
   }
 }
 
-/* section metadata */
 main .section.light,
 main .section.highlight,
 main .section.dark,
@@ -411,7 +383,6 @@ main .section.soft {
   background-color: var(--surface-soft-color);
 }
 
-/* section heading molecule: title (+ description) on the left, button on the right */
 main .section.section-heading .default-content-wrapper {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -433,7 +404,6 @@ main .section.section-heading h2 {
   font-weight: 400;
 }
 
-/* carousel molecule: scroll-snap track, progress bar and arrows (see scripts/carousel.js) */
 .carousel-track {
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -519,7 +489,6 @@ main .carousel-track > * {
   }
 }
 
-/* badge atom, e.g. "New" */
 .badge {
   display: inline-block;
   padding: var(--space-xs) var(--space-s);
@@ -530,7 +499,6 @@ main .carousel-track > * {
   line-height: 1.2;
 }
 
-/* muted and danger text helpers */
 .text-muted {
   color: var(--text-muted-color);
 }
@@ -539,7 +507,6 @@ main .carousel-track > * {
   color: var(--danger-color);
 }
 
-/* visually hidden but read by screen readers */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -552,7 +519,6 @@ main .carousel-track > * {
   border: 0;
 }
 
-/* product card molecule (see scripts/product-card.js) */
 .product-card {
   position: relative;
   display: flex;
@@ -592,7 +558,6 @@ main .carousel-track > * {
   }
 }
 
-/* skeleton cards while products load (see createProductSkeleton) */
 .product-card-skeleton .product-card-image,
 .skeleton-line {
   background-color: var(--color-grey-200);
@@ -660,7 +625,6 @@ main .carousel-track > * {
   outline: none;
 }
 
-/* the name link covers the whole card, so the card itself is clickable */
 .product-card.has-link .product-card-name a::after {
   content: '';
   position: absolute;
@@ -706,7 +670,6 @@ main .carousel-track > * {
   background-color: var(--swatch);
 }
 
-/* buttons sit above the stretched name link */
 .product-card .product-card-add {
   position: relative;
   z-index: 1;

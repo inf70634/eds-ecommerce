@@ -81,7 +81,8 @@ export default function decorate(block) {
 
   let current = 0;
   let timer;
-  let userPaused = reducedMotion.matches;
+  let userPaused = true;
+  let hasInteracted = false;
   let hovered = false;
 
   const isPlaying = () => !userPaused && !hovered;
@@ -117,11 +118,16 @@ export default function decorate(block) {
   };
 
   dots.forEach((dot, i) => dot.addEventListener('click', () => {
+    if (!hasInteracted) {
+      userPaused = reducedMotion.matches;
+      hasInteracted = true;
+    }
     goTo(i);
     sync();
   }));
 
   toggle.addEventListener('click', () => {
+    hasInteracted = true;
     userPaused = !userPaused;
     sync();
   });

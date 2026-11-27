@@ -91,7 +91,10 @@ export function fetchSheet(name) {
       const resp = await fetch(`/data/${name}.json?limit=1000`);
       if (!resp.ok) throw new Error(`Failed to load ${name} data`);
       const json = await resp.json();
-      return json.data || [];
+      if (!json || !Array.isArray(json.data)) {
+        throw new Error(`Invalid ${name} data. Expected a sheet with a data array.`);
+      }
+      return json.data;
     })();
     request.catch(() => sheetCache.delete(name));
     sheetCache.set(name, request);

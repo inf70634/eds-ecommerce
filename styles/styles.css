@@ -417,6 +417,11 @@ main.page-cards > .section.dark > .default-content-wrapper :is(h1, h2, h3) {
   color: var(--text-color);
 }
 
+main.page-cards > .section:first-child > .default-content-wrapper > h1:first-child,
+main.page-cards > .section:first-child > div > .block > h1:first-child {
+  margin-top: 0;
+}
+
 @media (width >= 900px) {
   main.page-cards {
     --page-card-padding: var(--space-l);

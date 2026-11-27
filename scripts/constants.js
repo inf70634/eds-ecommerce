@@ -4,6 +4,7 @@ export const ROUTES = {
   home: '/',
   shop: '/shop',
   newArrivals: '/new-arrivals',
+  blog: '/blog',
   product: '/product',
   cart: '/cart',
   checkout: '/checkout',
@@ -26,6 +27,7 @@ export const categoryUrl = (slug) => `${ROUTES.shop}?category=${slug}`;
 
 export const SHEETS = {
   products: 'products',
+  articles: 'articles',
 };
 
 export const CART_STORAGE_KEY = 'planted-cart';

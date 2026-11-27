@@ -3,6 +3,7 @@ export const SITE_NAME = 'Planted';
 export const ROUTES = {
   home: '/',
   shop: '/shop',
+  newArrivals: '/new-arrivals',
   product: '/product',
   cart: '/cart',
   checkout: '/checkout',

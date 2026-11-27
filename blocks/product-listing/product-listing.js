@@ -1,5 +1,5 @@
 import createProductCard, { createProductSkeleton } from '../../scripts/components/product-card.js';
-import { SORTS } from '../../scripts/constants.js';
+import { ROUTES, SORTS } from '../../scripts/constants.js';
 import { getProducts } from '../../scripts/services/products.js';
 import {
   createElement, getPageSize, prefersReducedMotion, slugify,
@@ -57,6 +57,7 @@ function updateUrl(slug) {
 }
 
 export default async function decorate(block) {
+  const newArrivals = window.location.pathname.replace(/\/$/, '') === ROUTES.newArrivals;
   const toolbar = createElement('div', 'product-listing-toolbar');
   const { wrapper: sortWrapper, select } = createSort('product-listing-sort');
   select.disabled = true;
@@ -72,13 +73,25 @@ export default async function decorate(block) {
   let products;
   try {
     products = await getProducts();
-  } catch (e) {
-    products = [];
+    if (newArrivals) products = products.filter((product) => product.isNew);
+  } catch (error) {
+    block.removeAttribute('aria-busy');
+    block.replaceChildren(createElement(
+      'p',
+      'product-listing-empty text-muted',
+      'Products could not be loaded. Please refresh to try again.',
+      { role: 'alert' },
+    ));
+    return;
   }
   block.removeAttribute('aria-busy');
 
   if (!products.length) {
-    block.replaceChildren(createElement('p', 'product-listing-empty text-muted', 'No products available right now.'));
+    block.replaceChildren(createElement(
+      'p',
+      'product-listing-empty text-muted',
+      newArrivals ? 'No new arrivals available right now.' : 'No products available right now.',
+    ));
     return;
   }
 

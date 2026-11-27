@@ -1,6 +1,7 @@
 import { loadCSS } from '../aem.js';
+import { CART_EVENT, ROUTES } from '../constants.js';
 import {
-  CART_EVENT, getCart, getCartSubtotal, removeFromCart, updateQuantity,
+  getCart, getCartSubtotal, removeFromCart, updateQuantity,
 } from '../services/cart.js';
 import { appendImage, createElement, formatPrice } from '../utils.js';
 
@@ -127,7 +128,7 @@ function build() {
   const subtotal = createElement('p', 'cart-drawer-subtotal');
   subtotal.append(createElement('span', '', 'Subtotal'), createElement('span', 'cart-drawer-subtotal-value'));
   const checkout = createElement('a', 'button primary', 'Checkout');
-  checkout.href = '/checkout';
+  checkout.href = ROUTES.checkout;
   const footer = createElement('div', 'cart-drawer-footer');
   footer.append(
     subtotal,

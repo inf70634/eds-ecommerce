@@ -1,6 +1,7 @@
 import { getMetadata } from '../../scripts/aem.js';
-import { CART_EVENT, getCartCount } from '../../scripts/services/cart.js';
-import { getWishlist, WISHLIST_EVENT } from '../../scripts/services/wishlist.js';
+import { CART_EVENT, ROUTES, WISHLIST_EVENT } from '../../scripts/constants.js';
+import { getCartCount } from '../../scripts/services/cart.js';
+import { getWishlist } from '../../scripts/services/wishlist.js';
 import { createElement } from '../../scripts/utils.js';
 import { loadFragment } from '../fragment/fragment.js';
 
@@ -72,15 +73,30 @@ function setupCart(nav) {
   const icon = nav.querySelector('.nav-tools .icon-cart');
   if (!icon) return;
 
-  const button = createElement('button', 'nav-cart', '', { type: 'button', 'aria-haspopup': 'dialog' });
-  (icon.closest('a') || icon).replaceWith(button);
-  button.append(icon);
-  addCountBadge(button, getCartCount, CART_EVENT, 'Cart');
+  const link = createElement('a', 'nav-cart', '', { href: ROUTES.cart, 'aria-haspopup': 'dialog' });
+  (icon.closest('a') || icon).replaceWith(link);
+  link.append(icon);
+  addCountBadge(link, getCartCount, CART_EVENT, 'Cart');
 
-  button.addEventListener('click', async () => {
+  link.addEventListener('click', async (e) => {
+    e.preventDefault();
     const { default: openCartDrawer } = await import('../../scripts/components/cart-drawer.js');
-    openCartDrawer(button);
+    openCartDrawer(link);
   });
+}
+
+function setupAccount(nav) {
+  const icon = nav.querySelector('.nav-tools .icon-user');
+  if (!icon) return;
+
+  const existing = icon.closest('a');
+  if (existing) {
+    existing.href = ROUTES.account;
+    return;
+  }
+  const link = createElement('a', '', '', { href: ROUTES.account, 'aria-label': 'Account' });
+  icon.replaceWith(link);
+  link.append(icon);
 }
 
 function setupWishlist(nav) {
@@ -129,7 +145,7 @@ function setupDropdowns(navSections) {
 
 export default async function decorate(block) {
   const navMeta = getMetadata('nav');
-  const navPath = navMeta ? new URL(navMeta, window.location).pathname : '/nav';
+  const navPath = navMeta ? new URL(navMeta, window.location).pathname : ROUTES.nav;
   const fragment = await loadFragment(navPath);
 
   block.textContent = '';
@@ -165,6 +181,7 @@ export default async function decorate(block) {
   nav.addEventListener('focusout', closeOnFocusLost);
 
   setupCart(nav);
+  setupAccount(nav);
   setupWishlist(nav);
 
   const navWrapper = createElement('div', 'nav-wrapper');

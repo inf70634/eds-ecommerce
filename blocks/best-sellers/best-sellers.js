@@ -1,21 +1,9 @@
 import createProductCard, { createProductSkeleton } from '../../scripts/components/product-card.js';
+import { SORTS } from '../../scripts/constants.js';
 import { getProducts } from '../../scripts/services/products.js';
-import { createElement, prefersReducedMotion } from '../../scripts/utils.js';
+import { createElement, getPageSize, prefersReducedMotion } from '../../scripts/utils.js';
 
-const ROWS = 3;
-const FALLBACK_COLUMNS = 4;
-const SORTS = {
-  featured: { label: 'Featured' },
-  'price-asc': { label: 'Price: low to high', compare: (a, b) => a.price - b.price },
-  'price-desc': { label: 'Price: high to low', compare: (a, b) => b.price - a.price },
-  rating: { label: 'Top rated', compare: (a, b) => b.rating - a.rating || b.reviews - a.reviews },
-};
 let instance = 0;
-
-function getPageSize(list) {
-  const columns = parseInt(getComputedStyle(list).getPropertyValue('--columns'), 10);
-  return (columns || FALLBACK_COLUMNS) * ROWS;
-}
 
 function createSort(id) {
   const label = createElement('label', '', 'Sort by');

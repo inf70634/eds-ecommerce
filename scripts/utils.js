@@ -1,4 +1,5 @@
 import { createOptimizedPicture } from './aem.js';
+import { LISTING_FALLBACK_COLUMNS, LISTING_ROWS } from './constants.js';
 
 const priceFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 const sheetCache = new Map();
@@ -34,6 +35,11 @@ export function toBoolean(value) {
 
 export function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+export function getPageSize(list) {
+  const columns = parseInt(getComputedStyle(list).getPropertyValue('--columns'), 10);
+  return (columns || LISTING_FALLBACK_COLUMNS) * LISTING_ROWS;
 }
 
 export function readStorage(key, fallback = []) {

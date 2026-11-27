@@ -1,7 +1,5 @@
+import { WISHLIST_EVENT, WISHLIST_STORAGE_KEY as STORAGE_KEY } from '../constants.js';
 import { emit, readStorage, writeStorage } from '../utils.js';
-
-const STORAGE_KEY = 'planted-wishlist';
-export const WISHLIST_EVENT = 'wishlist:change';
 
 export function getWishlist() {
   return readStorage(STORAGE_KEY);

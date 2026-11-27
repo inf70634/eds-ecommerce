@@ -1,8 +1,8 @@
+import { LOW_STOCK, WISHLIST_EVENT } from '../constants.js';
 import { addToCart } from '../services/cart.js';
-import { isInWishlist, toggleWishlist, WISHLIST_EVENT } from '../services/wishlist.js';
+import { isInWishlist, toggleWishlist } from '../services/wishlist.js';
 import { appendImage, createElement, formatPrice } from '../utils.js';
 
-const LOW_STOCK = 5;
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.3 4 6.3 4c2.2 0 3.6 1.2 4.4 2.4h2.6C14.1 5.2 15.5 4 17.7 4c4 0 5.9 4.4 4.3 7.7C19.5 16.4 12 21 12 21z"/></svg>';
 
 function createImage(product) {
@@ -12,7 +12,7 @@ function createImage(product) {
   return wrapper;
 }
 
-function createRating({ rating, reviews }) {
+export function createRating({ rating, reviews }) {
   const stars = createElement('span', 'product-card-stars', '', { 'aria-hidden': 'true' });
   stars.style.setProperty('--rating', Math.min(Math.max(rating, 0), 5));
   const count = createElement('span', 'text-muted', `(${reviews})`, { 'aria-hidden': 'true' });
@@ -22,7 +22,7 @@ function createRating({ rating, reviews }) {
   return wrapper;
 }
 
-function createSwatches(colors) {
+export function createSwatches(colors) {
   const wrapper = createElement('p', 'product-card-swatches');
   colors.forEach((color) => {
     const swatch = createElement('span', 'product-card-swatch', '', { 'aria-hidden': 'true' });
@@ -33,7 +33,7 @@ function createSwatches(colors) {
   return wrapper;
 }
 
-function createStock(stock) {
+export function createStock(stock) {
   if (stock <= 0) return createElement('p', 'product-card-stock text-danger', 'Out of stock');
   if (stock <= LOW_STOCK) return createElement('p', 'product-card-stock text-danger', `Only ${stock} left`);
   return createElement('p', 'product-card-stock text-muted', 'In stock');

@@ -1,9 +1,12 @@
 import {
+  categoryUrl, productUrl, SHEETS,
+} from '../constants.js';
+import {
   fetchSheet, slugify, toBoolean, toNumber,
 } from '../utils.js';
 
 export async function getProducts() {
-  const rows = await fetchSheet('products');
+  const rows = await fetchSheet(SHEETS.products);
   return rows
     .filter((row) => row.name)
     .map((row) => ({
@@ -19,7 +22,7 @@ export async function getProducts() {
       colors: (row.colors || '').split(',').map((color) => color.trim()).filter(Boolean),
       isNew: toBoolean(row.isNew),
       bestseller: toBoolean(row.bestseller),
-      link: row.link || '',
+      link: productUrl(row.sku),
     }));
 }
 
@@ -38,6 +41,6 @@ export async function getCategories() {
   });
 
   return [...found.values()]
-    .map((entry) => ({ ...entry, link: `/shop?category=${entry.slug}` }))
+    .map((entry) => ({ ...entry, link: categoryUrl(entry.slug) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }

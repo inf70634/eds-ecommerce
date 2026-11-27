@@ -1,9 +1,7 @@
+import { CART_EVENT, CART_STORAGE_KEY as STORAGE_KEY } from '../constants.js';
 import {
   announce, emit, readStorage, writeStorage,
 } from '../utils.js';
-
-const STORAGE_KEY = 'planted-cart';
-export const CART_EVENT = 'cart:change';
 
 const countItems = (items) => items.reduce((total, item) => total + item.quantity, 0);
 const limitToStock = (quantity, stock) => (stock > 0 ? Math.min(quantity, stock) : quantity);

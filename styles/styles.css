@@ -383,6 +383,10 @@ main .section.soft {
   background-color: var(--surface-soft-color);
 }
 
+main .carousel-track > * {
+  scroll-snap-align: start;
+}
+
 main .section.section-heading .default-content-wrapper {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -412,10 +416,6 @@ main .section.section-heading h2 {
 
 .carousel-track::-webkit-scrollbar {
   display: none;
-}
-
-main .carousel-track > * {
-  scroll-snap-align: start;
 }
 
 .carousel-track:focus-visible {

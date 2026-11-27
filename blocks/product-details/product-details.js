@@ -1,9 +1,10 @@
 import createProductCard, { createRating, createStock, createSwatches } from '../../scripts/components/product-card.js';
 import {
-  categoryUrl, MAX_QUANTITY, RELATED_COUNT, ROUTES, SITE_NAME, WISHLIST_EVENT,
+  CART_EVENT, categoryUrl, COMMERCE_LABELS, MAX_QUANTITY, RELATED_COUNT, ROUTES,
+  SITE_NAME, WISHLIST_EVENT,
 } from '../../scripts/constants.js';
 import { getProducts } from '../../scripts/services/products.js';
-import { addToCart } from '../../scripts/services/cart.js';
+import { addToCart, getCartCount } from '../../scripts/services/cart.js';
 import { isInWishlist, toggleWishlist } from '../../scripts/services/wishlist.js';
 import {
   appendImage, createElement, formatPrice, slugify,
@@ -112,7 +113,22 @@ function createActions(product) {
   wish.addEventListener('click', () => toggleWishlist(product));
   window.addEventListener(WISHLIST_EVENT, sync);
 
-  actions.append(buy, wish);
+  const viewCart = createElement('a', 'button primary product-details-view-cart', '', {
+    href: ROUTES.cart,
+  });
+  const syncCart = () => {
+    const count = getCartCount();
+    const focused = document.activeElement === viewCart;
+    viewCart.textContent = `${COMMERCE_LABELS.viewCart} (${count})`;
+    viewCart.hidden = count < 1;
+    if (viewCart.hidden && focused) {
+      (add.disabled ? wish : add).focus();
+    }
+  };
+  syncCart();
+  window.addEventListener(CART_EVENT, syncCart);
+
+  actions.append(buy, viewCart, wish);
   return actions;
 }
 

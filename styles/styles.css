@@ -387,6 +387,45 @@ main .carousel-track > * {
   scroll-snap-align: start;
 }
 
+main.page-cards {
+  --page-card-padding: var(--space-m);
+
+  min-height: calc(100svh - var(--nav-height));
+  padding: var(--space-l) var(--space-m) var(--space-xl);
+  background-color: var(--surface-soft-color);
+}
+
+main.page-cards > .section {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+
+main.page-cards > .section > div {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 auto var(--space-l);
+  border: 1px solid var(--color-grey-200);
+  border-radius: var(--radius-card);
+  padding: var(--page-card-padding);
+  background-color: var(--color-white);
+  color: var(--text-color);
+  box-shadow: 0 6px 24px rgb(31 42 28 / 4%);
+}
+
+main.page-cards > .section.dark > .default-content-wrapper :is(h1, h2, h3) {
+  color: var(--text-color);
+}
+
+@media (width >= 900px) {
+  main.page-cards {
+    --page-card-padding: var(--space-l);
+
+    padding-right: var(--space-l);
+    padding-left: var(--space-l);
+  }
+}
+
 main .section.section-heading .default-content-wrapper {
   display: grid;
   grid-template-columns: 1fr auto;

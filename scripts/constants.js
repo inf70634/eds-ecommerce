@@ -22,6 +22,46 @@ export const CART_STORAGE_KEY = 'planted-cart';
 export const WISHLIST_STORAGE_KEY = 'planted-wishlist';
 export const CART_EVENT = 'cart:change';
 export const WISHLIST_EVENT = 'wishlist:change';
+export const PROFILE_STORAGE_KEY = 'planted-profile';
+export const ORDERS_STORAGE_KEY = 'planted-orders';
+export const ORDERS_EVENT = 'orders:change';
+
+export const COMMERCE_LABELS = {
+  continueShopping: 'Continue shopping',
+  viewCart: 'View cart',
+  subtotal: 'Subtotal',
+  demoNotice: 'Demo only. No payment, delivery or secure login. Data stays in this browser. Use sample details, not real personal information.',
+};
+
+export const ACCOUNT_SECTIONS = [
+  { id: 'profile', label: 'My profile', description: 'Your details, ready for your next green addition.' },
+  { id: 'wishlist', label: 'My wishlist', description: 'A little collection of things you love.' },
+  { id: 'orders', label: 'My orders', description: 'All your demo orders, in one place.' },
+];
+
+export const CUSTOMER_FIELDS = [
+  {
+    name: 'name', label: 'Full name', autocomplete: 'name', maxLength: 100,
+  },
+  {
+    name: 'email', label: 'Email', type: 'email', autocomplete: 'email', maxLength: 254,
+  },
+  {
+    name: 'address', label: 'Street address', autocomplete: 'street-address', maxLength: 200,
+  },
+  {
+    name: 'city', label: 'City', autocomplete: 'address-level2', maxLength: 100,
+  },
+  {
+    name: 'region', label: 'State / region', autocomplete: 'address-level1', maxLength: 100,
+  },
+  {
+    name: 'postalCode', label: 'Postal code', autocomplete: 'postal-code', maxLength: 20,
+  },
+  {
+    name: 'country', label: 'Country', autocomplete: 'country-name', maxLength: 100,
+  },
+];
 
 export const LISTING_ROWS = 3;
 export const LISTING_FALLBACK_COLUMNS = 4;

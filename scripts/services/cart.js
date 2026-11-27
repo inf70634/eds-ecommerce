@@ -7,8 +7,16 @@ const countItems = (items) => items.reduce((total, item) => total + item.quantit
 const limitToStock = (quantity, stock) => (stock > 0 ? Math.min(quantity, stock) : quantity);
 
 function saveCart(items) {
-  writeStorage(STORAGE_KEY, items);
+  if (!writeStorage(STORAGE_KEY, items)) {
+    announce('Could not update your cart. Allow browser storage and try again.');
+    return false;
+  }
   emit(CART_EVENT, { count: countItems(items) });
+  return true;
+}
+
+export function clearCart() {
+  return saveCart([]);
 }
 
 export function getCart() {
@@ -40,7 +48,7 @@ export function addToCart(product, quantity = 1) {
     items.push(item);
   }
   item.quantity = limitToStock(item.quantity + quantity, product.stock);
-  saveCart(items);
+  if (!saveCart(items)) return;
   const count = countItems(items);
   announce(`${product.name} added to cart. ${count} ${count === 1 ? 'item' : 'items'} in cart.`);
 }
@@ -49,7 +57,7 @@ export function removeFromCart(sku) {
   const items = getCart();
   const item = items.find((entry) => entry.sku === sku);
   if (!item) return;
-  saveCart(items.filter((entry) => entry !== item));
+  if (!saveCart(items.filter((entry) => entry !== item))) return;
   announce(`${item.name} removed from cart.`);
 }
 
@@ -62,10 +70,10 @@ export function updateQuantity(sku, quantity) {
   const item = items.find((entry) => entry.sku === sku);
   if (!item) return;
   item.quantity = limitToStock(quantity, item.stock);
-  saveCart(items);
+  if (!saveCart(items)) return;
   announce(`${item.name} quantity ${item.quantity}.`);
 }
 
 window.addEventListener('storage', (e) => {
-  if (e.key === STORAGE_KEY) emit(CART_EVENT, { count: getCartCount() });
+  if (e.key === STORAGE_KEY || e.key === null) emit(CART_EVENT, { count: getCartCount() });
 });

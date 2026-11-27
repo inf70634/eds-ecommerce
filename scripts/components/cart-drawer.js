@@ -1,9 +1,10 @@
 import { loadCSS } from '../aem.js';
-import { CART_EVENT, ROUTES } from '../constants.js';
+import { CART_EVENT, COMMERCE_LABELS, ROUTES } from '../constants.js';
 import {
   getCart, getCartSubtotal, removeFromCart, updateQuantity,
 } from '../services/cart.js';
 import { appendImage, createElement, formatPrice } from '../utils.js';
+import { createShopLink } from './order-summary.js';
 
 let dialog;
 let opener;
@@ -95,7 +96,6 @@ function handleClick(e) {
 
   switch (button.dataset.action) {
     case 'close':
-    case 'continue':
       dialog.close();
       break;
     case 'increase':
@@ -120,20 +120,22 @@ function build() {
   const header = createElement('div', 'cart-drawer-header');
   header.append(title, close);
 
-  const keepShopping = createAction('continue', 'Continue shopping');
-  keepShopping.className = 'button secondary';
   const empty = createElement('div', 'cart-drawer-empty');
-  empty.append(createElement('p', '', 'Your cart is empty.'), keepShopping);
+  empty.append(createElement('p', '', 'Your cart is empty.'), createShopLink());
 
   const subtotal = createElement('p', 'cart-drawer-subtotal');
   subtotal.append(createElement('span', '', 'Subtotal'), createElement('span', 'cart-drawer-subtotal-value'));
   const checkout = createElement('a', 'button primary', 'Checkout');
   checkout.href = ROUTES.checkout;
   const footer = createElement('div', 'cart-drawer-footer');
+  const keepShopping = createShopLink();
+  keepShopping.className = 'cart-drawer-continue';
   footer.append(
     subtotal,
-    createElement('p', 'cart-drawer-note text-muted', 'Shipping and taxes calculated at checkout.'),
+    createElement('p', 'cart-drawer-note text-muted', 'Demo checkout. No payment, shipping or taxes.'),
+    createElement('a', 'button secondary', COMMERCE_LABELS.viewCart, { href: ROUTES.cart }),
     checkout,
+    keepShopping,
   );
 
   const panel = createElement('div', 'cart-drawer-panel');

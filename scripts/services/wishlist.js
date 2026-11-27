@@ -1,5 +1,7 @@
 import { WISHLIST_EVENT, WISHLIST_STORAGE_KEY as STORAGE_KEY } from '../constants.js';
-import { emit, readStorage, writeStorage } from '../utils.js';
+import {
+  announce, emit, readStorage, writeStorage,
+} from '../utils.js';
 
 export function getWishlist() {
   return readStorage(STORAGE_KEY);
@@ -28,11 +30,14 @@ export function toggleWishlist(product) {
     items.splice(index, 1);
   }
 
-  writeStorage(STORAGE_KEY, items);
+  if (!writeStorage(STORAGE_KEY, items)) {
+    announce('Could not update your wishlist. Allow browser storage and try again.');
+    return !saved;
+  }
   emit(WISHLIST_EVENT, { items });
   return saved;
 }
 
 window.addEventListener('storage', (e) => {
-  if (e.key === STORAGE_KEY) emit(WISHLIST_EVENT, { items: getWishlist() });
+  if (e.key === STORAGE_KEY || e.key === null) emit(WISHLIST_EVENT, { items: getWishlist() });
 });

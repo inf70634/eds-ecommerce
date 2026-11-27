@@ -1,5 +1,7 @@
 import { getMetadata } from '../../scripts/aem.js';
-import { CART_EVENT, ROUTES, WISHLIST_EVENT } from '../../scripts/constants.js';
+import {
+  CART_EVENT, ROUTES, SITE_NAME, WISHLIST_EVENT,
+} from '../../scripts/constants.js';
 import { getCartCount } from '../../scripts/services/cart.js';
 import { getWishlist } from '../../scripts/services/wishlist.js';
 import { createElement } from '../../scripts/utils.js';
@@ -69,6 +71,25 @@ function addCountBadge(host, getCount, eventName, label) {
   window.addEventListener(eventName, update);
 }
 
+function setupBrand(nav) {
+  const brand = nav.querySelector('.nav-brand');
+  if (!brand) return;
+
+  let link = brand.querySelector('a');
+  if (!link) {
+    const content = brand.querySelector('p') || brand.querySelector('.default-content-wrapper') || brand;
+    link = createElement('a');
+    link.append(...content.childNodes);
+    content.append(link);
+  }
+  link.href = ROUTES.home;
+  link.removeAttribute('target');
+  link.setAttribute('aria-label', `${SITE_NAME} home`);
+  link.classList.remove('button', 'primary', 'secondary', 'accent');
+  link.closest('.button-container, .button-wrapper')
+    ?.classList.remove('button-container', 'button-wrapper');
+}
+
 function setupCart(nav) {
   const icon = nav.querySelector('.nav-tools .icon-cart');
   if (!icon) return;
@@ -101,7 +122,16 @@ function setupAccount(nav) {
 
 function setupWishlist(nav) {
   const icon = nav.querySelector('.nav-tools .icon-heart');
-  if (icon) addCountBadge(icon.closest('a') || icon, () => getWishlist().length, WISHLIST_EVENT, 'Wishlist');
+  if (!icon) return;
+
+  const link = icon.closest('a') || createElement('a');
+  link.href = `${ROUTES.account}#wishlist`;
+  link.classList.add('nav-wishlist');
+  if (!link.contains(icon)) {
+    icon.replaceWith(link);
+    link.append(icon);
+  }
+  addCountBadge(link, () => getWishlist().length, WISHLIST_EVENT, 'Wishlist');
 }
 
 function setupAnnouncement(nav) {
@@ -158,11 +188,7 @@ export default async function decorate(block) {
 
   const announcement = setupAnnouncement(nav);
 
-  const brandLink = nav.querySelector('.nav-brand .button');
-  if (brandLink) {
-    brandLink.className = '';
-    brandLink.closest('.button-container').className = '';
-  }
+  setupBrand(nav);
 
   const navSections = nav.querySelector('.nav-sections');
   setupDropdowns(navSections);

@@ -195,6 +195,15 @@
   width: 100%;
 }
 
+.cart-drawer .cart-drawer-continue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  font-size: var(--body-font-size-xs);
+  text-decoration: underline;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .cart-drawer[open] {
     animation: cart-drawer-in 0.25s ease-out;

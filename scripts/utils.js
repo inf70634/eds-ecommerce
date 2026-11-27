@@ -59,6 +59,17 @@ export function writeStorage(key, value) {
   }
 }
 
+export function readSavedData(key, fallback) {
+  const raw = localStorage.getItem(key);
+  return raw === null ? fallback : JSON.parse(raw);
+}
+
+export function saveData(key, value) {
+  if (!writeStorage(key, value)) {
+    throw new Error('Could not save your data. Allow browser storage and try again.');
+  }
+}
+
 export function emit(name, detail = {}) {
   window.dispatchEvent(new CustomEvent(name, { detail }));
 }

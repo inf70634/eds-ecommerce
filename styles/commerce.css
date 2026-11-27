@@ -34,6 +34,7 @@
 :is(.cart, .checkout, .account) .commerce-total {
   border-top: 1px solid var(--color-grey-200);
   padding-top: var(--space-m);
+  margin-bottom: 20px;
 }
 
 :is(.cart, .checkout, .account) .commerce-notice {
@@ -54,6 +55,7 @@
 :is(.cart, .checkout, .account) .commerce-fields {
   display: grid;
   gap: var(--space-m);
+  margin-bottom: 20px;
 }
 
 :is(.cart, .checkout, .account) .commerce-field {

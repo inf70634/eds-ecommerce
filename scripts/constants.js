@@ -7,9 +7,17 @@ export const ROUTES = {
   cart: '/cart',
   checkout: '/checkout',
   account: '/account',
+  search: '/search',
   contact: '/contact',
   nav: '/nav',
 };
+
+export const SEARCH_INDEX_URL = '/query-index.json';
+export const SEARCH_INDEX_LIMIT = 1000;
+export const SEARCH_EXCLUDED_PATHS = [
+  ROUTES.nav, '/footer', ROUTES.cart, ROUTES.checkout, ROUTES.account,
+  ROUTES.search, ROUTES.product, '/fragments', '/drafts', '/data',
+];
 
 export const productUrl = (sku) => `${ROUTES.product}?sku=${encodeURIComponent(sku)}`;
 export const categoryUrl = (slug) => `${ROUTES.shop}?category=${slug}`;

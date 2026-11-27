@@ -120,6 +120,89 @@ function setupAccount(nav) {
   link.append(icon);
 }
 
+function setupSearch(nav) {
+  const icon = nav.querySelector('.nav-tools .icon-search');
+  if (!icon) return;
+
+  const button = createElement('button', 'nav-search', '', {
+    type: 'button',
+    'aria-label': `Search ${SITE_NAME}`,
+    'aria-expanded': 'false',
+    'aria-controls': 'nav-search-panel',
+  });
+  (icon.closest('a, button') || icon).replaceWith(button);
+  button.append(icon);
+
+  const form = createElement('form', 'nav-search-panel', '', {
+    id: 'nav-search-panel',
+    role: 'search',
+    action: ROUTES.search,
+    method: 'get',
+    'aria-label': `Search ${SITE_NAME}`,
+    'aria-hidden': 'true',
+  });
+  form.inert = true;
+  const label = createElement('label', '', `Search ${SITE_NAME}`, { for: 'nav-search-input' });
+  const input = createElement('input', '', '', {
+    id: 'nav-search-input',
+    type: 'search',
+    name: 'q',
+    placeholder: 'Product, category or SKU',
+    maxlength: '100',
+    required: '',
+  });
+  input.value = new URLSearchParams(window.location.search).get('q') || '';
+  const submit = createElement('button', 'button primary', 'Search', { type: 'submit' });
+  const close = createElement('button', 'nav-search-close', '', {
+    type: 'button', 'aria-label': 'Close search',
+  });
+  close.innerHTML = '<span aria-hidden="true">&times;</span>';
+  form.append(label, input, submit, close);
+  nav.append(form);
+
+  const setOpen = (open, restoreFocus = false) => {
+    if (open) {
+      if (nav.getAttribute('aria-expanded') === 'true') {
+        toggleMenu(nav, nav.querySelector('.nav-sections'), false);
+      }
+      toggleAllNavSections(nav.querySelector('.nav-sections'));
+    }
+    button.setAttribute('aria-expanded', String(open));
+    form.setAttribute('aria-hidden', String(!open));
+    form.inert = !open;
+    form.classList.toggle('is-open', open);
+    if (open) input.focus({ preventScroll: true });
+    else if (restoreFocus) button.focus({ preventScroll: true });
+  };
+
+  button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+  close.addEventListener('click', () => setOpen(false, true));
+  nav.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || button.getAttribute('aria-expanded') !== 'true') return;
+    event.preventDefault();
+    event.stopPropagation();
+    setOpen(false, true);
+  });
+  document.addEventListener('pointerdown', (event) => {
+    if (button.getAttribute('aria-expanded') === 'true'
+      && !form.contains(event.target) && !button.contains(event.target)) setOpen(false);
+  });
+  form.addEventListener('focusout', (event) => {
+    if (!form.contains(event.relatedTarget) && !button.contains(event.relatedTarget)) {
+      setOpen(false);
+    }
+  });
+  input.addEventListener('input', () => input.setCustomValidity(''));
+  form.addEventListener('submit', (event) => {
+    input.value = input.value.trim();
+    if (!input.value) {
+      event.preventDefault();
+      input.setCustomValidity('Enter a product name, category or SKU.');
+      input.reportValidity();
+    }
+  });
+}
+
 function setupWishlist(nav) {
   const icon = nav.querySelector('.nav-tools .icon-heart');
   if (!icon) return;
@@ -207,6 +290,7 @@ export default async function decorate(block) {
   nav.addEventListener('focusout', closeOnFocusLost);
 
   setupCart(nav);
+  setupSearch(nav);
   setupAccount(nav);
   setupWishlist(nav);
 

@@ -1,6 +1,6 @@
 import { getMetadata } from '../../scripts/aem.js';
 import {
-  CART_EVENT, ROUTES, SITE_NAME, WISHLIST_EVENT,
+  CART_EVENT, LOCATION_EVENT, ROUTES, SITE_NAME, WISHLIST_EVENT,
 } from '../../scripts/constants.js';
 import { getCartCount } from '../../scripts/services/cart.js';
 import { getWishlist } from '../../scripts/services/wishlist.js';
@@ -256,6 +256,35 @@ function setupDropdowns(navSections) {
   });
 }
 
+function normalizePath(pathname) {
+  return pathname.replace(/\/$/, '') || '/';
+}
+
+function markCurrentLinks(navSections) {
+  if (!navSections) return;
+  const { pathname, searchParams } = new URL(window.location.href);
+  const currentPath = normalizePath(pathname);
+  const currentCategory = searchParams.get('category') || '';
+
+  navSections.querySelectorAll('.nav-drop.nav-current').forEach((drop) => {
+    drop.classList.remove('nav-current');
+  });
+  navSections.querySelectorAll('a[href]').forEach((link) => {
+    let target;
+    try {
+      target = new URL(link.getAttribute('href'), window.location.href);
+    } catch {
+      return;
+    }
+    const isCurrent = target.origin === window.location.origin
+      && normalizePath(target.pathname) === currentPath
+      && (target.searchParams.get('category') || '') === currentCategory;
+    if (isCurrent) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+    if (isCurrent) link.closest('.nav-drop')?.classList.add('nav-current');
+  });
+}
+
 export default async function decorate(block) {
   const navMeta = getMetadata('nav');
   const navPath = navMeta ? new URL(navMeta, window.location).pathname : ROUTES.nav;
@@ -275,7 +304,9 @@ export default async function decorate(block) {
 
   const navSections = nav.querySelector('.nav-sections');
   setupDropdowns(navSections);
-
+  markCurrentLinks(navSections);
+  window.addEventListener(LOCATION_EVENT, () => markCurrentLinks(navSections));
+  window.addEventListener('popstate', () => markCurrentLinks(navSections));
   const hamburger = createElement('div', 'nav-hamburger');
   hamburger.innerHTML = `<button type="button" aria-controls="nav" aria-label="Open navigation">
       <span class="nav-hamburger-icon"></span>

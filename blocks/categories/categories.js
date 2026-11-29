@@ -12,9 +12,11 @@ function createCard({
 
   const anchor = createElement('a', '', name);
   anchor.href = link;
-  anchor.append(createElement('span', 'categories-card-count', ` ${count} ${count === 1 ? 'product' : 'products'}`));
   const label = createElement('p', 'categories-card-name');
-  label.append(anchor);
+  label.append(
+    anchor,
+    createElement('span', 'categories-card-count', `${count} ${count === 1 ? 'product' : 'products'}`),
+  );
 
   item.append(picture, label);
   return item;

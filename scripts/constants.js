@@ -37,6 +37,7 @@ export const WISHLIST_EVENT = 'wishlist:change';
 export const PROFILE_STORAGE_KEY = 'planted-profile';
 export const ORDERS_STORAGE_KEY = 'planted-orders';
 export const ORDERS_EVENT = 'orders:change';
+export const LOCATION_EVENT = 'location:change';
 
 export const COMMERCE_LABELS = {
   continueShopping: 'Continue shopping',

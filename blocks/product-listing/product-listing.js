@@ -1,5 +1,5 @@
 import createProductCard, { createProductSkeleton } from '../../scripts/components/product-card.js';
-import { ROUTES, SORTS } from '../../scripts/constants.js';
+import { LOCATION_EVENT, ROUTES, SORTS } from '../../scripts/constants.js';
 import { getProducts } from '../../scripts/services/products.js';
 import {
   createElement, getPageSize, prefersReducedMotion, slugify,
@@ -54,6 +54,7 @@ function updateUrl(slug) {
   if (slug) url.searchParams.set('category', slug);
   else url.searchParams.delete('category');
   window.history.replaceState(null, '', url);
+  window.dispatchEvent(new Event(LOCATION_EVENT));
 }
 
 export default async function decorate(block) {

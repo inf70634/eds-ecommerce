@@ -38,5 +38,5 @@ export default async function decorate(block) {
   const list = createElement('ul');
   list.append(...categories.map(createCard));
   block.replaceChildren(list);
-  initCarousel(block, list, 'categories');
+  initCarousel(block, list, 'Categories');
 }

@@ -6,7 +6,7 @@ function buildSlide(row, index, total) {
   const cells = [...row.children];
   const textCell = cells.find((cell) => !cell.contains(picture)) || cells[0];
 
-  const slide = document.createElement('li');
+  const slide = document.createElement('div');
   slide.className = 'hero-slide';
   slide.setAttribute('role', 'group');
   slide.setAttribute('aria-roledescription', 'slide');
@@ -61,7 +61,7 @@ export default function decorate(block) {
   const total = rows.length;
   const slides = rows.map((row, i) => buildSlide(row, i, total));
 
-  const list = document.createElement('ul');
+  const list = document.createElement('div');
   list.className = 'hero-slides';
   list.append(...slides);
   block.textContent = '';

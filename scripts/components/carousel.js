@@ -9,7 +9,8 @@ function createArrow(direction, label) {
 
 export default function initCarousel(block, track, label = 'Carousel') {
   track.classList.add('carousel-track');
-  track.setAttribute('role', 'region');
+  block.setAttribute('role', 'region');
+  block.setAttribute('aria-label', label);
   track.setAttribute('aria-label', label);
   track.tabIndex = 0;
 

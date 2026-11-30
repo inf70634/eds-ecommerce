@@ -162,6 +162,11 @@ export function decorateMain(main) {
  */
 async function loadEager(doc) {
   document.documentElement.lang = 'en';
+  const lcpImage = doc.querySelector('main img');
+  if (lcpImage) {
+    lcpImage.setAttribute('fetchpriority', 'high');
+    lcpImage.loading = 'eager';
+  }
   decorateTemplateAndTheme();
   const main = doc.querySelector('main');
   if (main) {

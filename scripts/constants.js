@@ -5,7 +5,6 @@ export const ROUTES = {
   shop: '/shop',
   newArrivals: '/new-arrivals',
   blog: '/blog',
-  product: '/product',
   cart: '/cart',
   checkout: '/checkout',
   account: '/account',
@@ -19,14 +18,18 @@ export const SEARCH_INDEX_URL = '/query-index.json';
 export const SEARCH_INDEX_LIMIT = 1000;
 export const SEARCH_EXCLUDED_PATHS = [
   ROUTES.nav, ROUTES.footer, ROUTES.cart, ROUTES.checkout, ROUTES.account,
-  ROUTES.search, ROUTES.product, '/fragments', '/drafts', '/data',
+  ROUTES.search, '/products', '/categories', '/fragments', '/drafts', '/data',
 ];
 
-export const productUrl = (sku) => `${ROUTES.product}?sku=${encodeURIComponent(sku)}`;
-export const categoryUrl = (slug) => `${ROUTES.shop}?category=${slug}`;
+export const PRODUCTS_PATH = '/products';
+export const CATEGORIES_PATH = '/categories';
+export const PRODUCTS_INDEX_URL = '/products-index.json';
+export const CATEGORIES_INDEX_URL = '/categories-index.json';
+export const INDEX_PAGE_LIMIT = 500;
+
+export const categoryUrl = (slug) => `${CATEGORIES_PATH}/${slug}`;
 
 export const SHEETS = {
-  products: 'products',
   articles: 'articles',
 };
 
@@ -81,6 +84,8 @@ export const LISTING_FALLBACK_COLUMNS = 4;
 export const RELATED_COUNT = 4;
 export const MAX_QUANTITY = 10;
 export const LOW_STOCK = 5;
+export const DEFAULT_STOCK = 50;
+export const LIMITED_STOCK = 3;
 
 export const SORTS = {
   featured: { label: 'Featured' },

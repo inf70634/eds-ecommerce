@@ -1,8 +1,9 @@
 import { createOptimizedPicture } from './aem.js';
-import { LISTING_FALLBACK_COLUMNS, LISTING_ROWS } from './constants.js';
+import { INDEX_PAGE_LIMIT, LISTING_FALLBACK_COLUMNS, LISTING_ROWS } from './constants.js';
 
-const priceFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const priceFormat = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
 const sheetCache = new Map();
+const indexCache = new Map();
 
 export function createElement(tag, className = '', text = '', attrs = {}) {
   const el = document.createElement(tag);
@@ -25,12 +26,12 @@ export function formatPrice(value) {
 }
 
 export function toNumber(value) {
-  const number = parseFloat(value);
+  const number = parseFloat(String(value ?? '').replace(/[^0-9.-]/g, ''));
   return Number.isNaN(number) ? 0 : number;
 }
 
 export function toBoolean(value) {
-  return String(value).trim().toLowerCase() === 'true';
+  return ['true', 'yes', 'y', '1'].includes(String(value).trim().toLowerCase());
 }
 
 export function prefersReducedMotion() {
@@ -83,6 +84,34 @@ export function announce(message) {
   }
   region.textContent = '';
   setTimeout(() => { region.textContent = message; }, 100);
+}
+
+export function fetchIndex(url) {
+  if (!indexCache.has(url)) {
+    const request = (async () => {
+      const rows = [];
+      let offset = 0;
+      let total = 1;
+      while (offset < total) {
+        // eslint-disable-next-line no-await-in-loop
+        const resp = await fetch(`${url}?offset=${offset}&limit=${INDEX_PAGE_LIMIT}`);
+        if (!resp.ok) throw new Error(`Failed to load ${url} (${resp.status})`);
+        // eslint-disable-next-line no-await-in-loop
+        const json = await resp.json();
+        if (!json || !Array.isArray(json.data) || !Number.isInteger(json.total)) {
+          throw new Error(`Invalid index data from ${url}.`);
+        }
+        if (!json.data.length) break;
+        rows.push(...json.data);
+        offset += json.data.length;
+        total = json.total;
+      }
+      return rows;
+    })();
+    request.catch(() => indexCache.delete(url));
+    indexCache.set(url, request);
+  }
+  return indexCache.get(url);
 }
 
 export function fetchSheet(name) {

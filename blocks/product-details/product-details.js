@@ -168,20 +168,21 @@ function showMessage(block, text) {
 }
 
 export default async function decorate(block) {
-  const sku = new URLSearchParams(window.location.search).get('sku');
   block.setAttribute('aria-busy', 'true');
 
   let products = [];
+  let product;
   try {
     products = await getProducts();
+    const path = window.location.pathname.replace(/\/$/, '');
+    product = products.find((item) => item.path === path);
   } catch (e) {
     products = [];
   }
   block.removeAttribute('aria-busy');
 
-  const product = products.find((item) => item.sku === sku);
   if (!product) {
-    showMessage(block, sku ? 'We could not find that product.' : 'Choose a product to see its details.');
+    showMessage(block, 'We could not find that product.');
     return;
   }
 

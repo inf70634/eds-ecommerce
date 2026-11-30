@@ -1,5 +1,5 @@
 import { loadCSS } from '../../scripts/aem.js';
-import { CART_EVENT, productUrl } from '../../scripts/constants.js';
+import { CART_EVENT, ROUTES } from '../../scripts/constants.js';
 import createOrderSummary, { createShopLink } from '../../scripts/components/order-summary.js';
 import { getCart, removeFromCart, updateQuantity } from '../../scripts/services/cart.js';
 import { appendImage, createElement, formatPrice } from '../../scripts/utils.js';
@@ -11,7 +11,7 @@ function createItem(item) {
   if (item.image) appendImage(image, item.image, '', 200);
   const details = createElement('div', 'cart-info');
   const title = createElement('h2');
-  title.append(createElement('a', '', item.name, { href: productUrl(item.sku) }));
+  title.append(createElement('a', '', item.name, { href: item.link || ROUTES.shop }));
   const controls = createElement('div', 'cart-quantity', '', {
     role: 'group', 'aria-label': `Quantity of ${item.name}`,
   });

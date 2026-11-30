@@ -1,4 +1,4 @@
-import { COMMERCE_LABELS, productUrl, ROUTES } from '../constants.js';
+import { COMMERCE_LABELS, ROUTES } from '../constants.js';
 import { createElement, formatPrice } from '../utils.js';
 
 export function createShopLink() {
@@ -11,7 +11,7 @@ export default function createOrderSummary(items, { checkout = false } = {}) {
   items.forEach((item) => {
     const row = createElement('li');
     row.append(
-      createElement('a', '', `${item.name} x ${item.quantity}`, { href: productUrl(item.sku) }),
+      createElement('a', '', `${item.name} x ${item.quantity}`, { href: item.link || ROUTES.shop }),
       createElement('span', '', formatPrice(item.price * item.quantity)),
     );
     list.append(row);

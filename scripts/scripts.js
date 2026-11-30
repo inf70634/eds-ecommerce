@@ -11,7 +11,7 @@ import {
   loadCSS,
   buildBlock,
 } from './aem.js';
-import { ROUTES } from './constants.js';
+import { CATEGORIES_PATH, PRODUCTS_PATH, ROUTES } from './constants.js';
 
 if (window.trustedTypes && window.trustedTypes.createPolicy) {
   const innerTT = window.trustedTypes.createPolicy('tt-inner', {
@@ -72,6 +72,23 @@ function buildWidgetAutoBlocks(main) {
       link.replaceWith(widgetBlock);
     }
   });
+}
+
+/**
+ * Adds the commerce block to product and category pages, whose content is only metadata.
+ * Runs on the page itself, not on header/footer fragments.
+ * @param {Element} main The container element
+ */
+function buildCommerceAutoBlocks(main) {
+  const { pathname } = window.location;
+  const block = [
+    [`${PRODUCTS_PATH}/`, 'product-details'],
+    [`${CATEGORIES_PATH}/`, 'product-listing'],
+  ].find(([prefix]) => pathname.startsWith(prefix));
+  if (!block || main.querySelector(`.${block[1]}`)) return;
+  const section = document.createElement('div');
+  section.append(buildBlock(block[1], ''));
+  main.append(section);
 }
 
 /**
@@ -171,6 +188,7 @@ async function loadEager(doc) {
   const main = doc.querySelector('main');
   if (main) {
     main.classList.toggle('page-cards', window.location.pathname !== ROUTES.home);
+    buildCommerceAutoBlocks(main);
     decorateMain(main);
     document.body.classList.add('appear');
     await loadSection(main.querySelector('.section'), waitForFirstImage);

@@ -5,7 +5,7 @@ import {
   ORDERS_EVENT,
   ORDERS_STORAGE_KEY,
   PROFILE_STORAGE_KEY,
-  productUrl,
+  ROUTES,
   WISHLIST_EVENT,
 } from '../../scripts/constants.js';
 import {
@@ -57,7 +57,7 @@ function renderWishlist(host, count) {
     if (item.image) appendImage(image, item.image, '', 200);
     const info = createElement('div', 'account-product-info');
     const title = createElement('h3');
-    title.append(createElement('a', '', item.name, { href: productUrl(item.sku) }));
+    title.append(createElement('a', '', item.name, { href: item.link || ROUTES.shop }));
     info.append(title, createElement('p', 'text-muted', formatPrice(item.price)));
     const remove = createElement('button', 'account-remove', 'Remove', {
       type: 'button', 'aria-label': `Remove ${item.name} from wishlist`,
@@ -96,7 +96,7 @@ function renderOrders(host, count) {
       order.items.forEach((item) => {
         const line = createElement('li');
         line.append(
-          createElement('a', '', `${item.name} x ${item.quantity}`, { href: productUrl(item.sku) }),
+          createElement('a', '', `${item.name} x ${item.quantity}`, { href: item.link || ROUTES.shop }),
           createElement('span', '', formatPrice(item.price * item.quantity)),
         );
         items.append(line);

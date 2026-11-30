@@ -1,5 +1,7 @@
 import createProductCard, { createProductSkeleton } from '../../scripts/components/product-card.js';
-import { LOCATION_EVENT, ROUTES, SORTS } from '../../scripts/constants.js';
+import {
+  CATEGORIES_PATH, LOCATION_EVENT, ROUTES, SORTS,
+} from '../../scripts/constants.js';
 import { getProducts } from '../../scripts/services/products.js';
 import {
   createElement, getPageSize, prefersReducedMotion, slugify,
@@ -100,7 +102,9 @@ export default async function decorate(block) {
     .sort()
     .map((name) => ({ name, slug: slugify(name) }));
 
-  const requested = new URLSearchParams(window.location.search).get('category') || '';
+  const requested = new URLSearchParams(window.location.search).get('category')
+    || (window.location.pathname.startsWith(`${CATEGORIES_PATH}/`)
+      ? window.location.pathname.split('/').filter(Boolean).pop() : '');
   let category = categories.some(({ slug }) => slug === requested) ? requested : '';
 
   const status = createElement('p', 'product-listing-status text-muted', '', { 'aria-live': 'polite' });

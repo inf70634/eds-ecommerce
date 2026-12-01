@@ -14,13 +14,6 @@ export const ROUTES = {
   footer: '/footer',
 };
 
-export const SEARCH_INDEX_URL = '/query-index.json';
-export const SEARCH_INDEX_LIMIT = 1000;
-export const SEARCH_EXCLUDED_PATHS = [
-  ROUTES.nav, ROUTES.footer, ROUTES.cart, ROUTES.checkout, ROUTES.account,
-  ROUTES.search, '/products', '/categories', '/fragments', '/drafts', '/data',
-];
-
 export const PRODUCTS_PATH = '/products';
 export const CATEGORIES_PATH = '/categories';
 export const PRODUCTS_INDEX_URL = '/products-index.json';

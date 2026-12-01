@@ -51,10 +51,10 @@ function renderWishlist(host, count) {
   const items = getWishlist();
   count.textContent = `${items.length} saved ${items.length === 1 ? 'item' : 'items'}`;
   const list = createElement('ul', 'account-list');
-  items.forEach((item) => {
+  items.forEach((item, index) => {
     const row = createElement('li', 'account-wishlist-item');
     const image = createElement('div', 'account-product-image');
-    if (item.image) appendImage(image, item.image, '', 200);
+    if (item.image) appendImage(image, item.image, '', 200, { priority: index === 0, sizes: '64px' });
     const info = createElement('div', 'account-product-info');
     const title = createElement('h3');
     title.append(createElement('a', '', item.name, { href: item.link || ROUTES.shop }));

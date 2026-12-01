@@ -1,9 +1,12 @@
-import createProductCard, { createRating, createStock, createSwatches } from '../../scripts/components/product-card.js';
+import { readBlockConfig } from '../../scripts/aem.js';
+import createProductCard, {
+  createProductSkeleton, createRating, createStock, createSwatches,
+} from '../../scripts/components/product-card.js';
 import {
   CART_EVENT, categoryUrl, COMMERCE_LABELS, MAX_QUANTITY, RELATED_COUNT, ROUTES,
   SITE_NAME, WISHLIST_EVENT,
 } from '../../scripts/constants.js';
-import { getProducts } from '../../scripts/services/products.js';
+import { getProducts, normalizeProduct } from '../../scripts/services/products.js';
 import { addToCart, getCartCount } from '../../scripts/services/cart.js';
 import { isInWishlist, toggleWishlist } from '../../scripts/services/wishlist.js';
 import {
@@ -39,7 +42,12 @@ function createBreadcrumb(product) {
 
 function createGallery(product) {
   const image = createElement('div', 'product-card-image product-details-image');
-  if (product.image) appendImage(image, product.image, product.alt || product.name, 1000);
+  if (product.image) {
+    appendImage(image, product.image, product.alt || product.name, 1000, {
+      priority: true,
+      sizes: '(min-width: 900px) 50vw, 100vw',
+    });
+  }
   if (product.isNew) image.append(createElement('span', 'badge product-card-badge', 'New'));
   return image;
 }
@@ -138,6 +146,9 @@ function createInfo(product) {
   info.append(createElement('h1', 'product-details-name', product.name));
   if (product.rating) info.append(createRating(product));
   info.append(createElement('p', 'product-details-price', formatPrice(product.price)));
+  if (product.description) {
+    info.append(createElement('p', 'product-details-description', product.description));
+  }
   if (product.colors.length) {
     const colors = createElement('div', 'product-details-colors');
     colors.append(createElement('span', 'text-muted', 'Colors'), createSwatches(product.colors));
@@ -147,51 +158,118 @@ function createInfo(product) {
   return info;
 }
 
-function createRelated(product, products) {
-  const related = products
-    .filter((item) => item.sku !== product.sku && item.category === product.category)
-    .slice(0, RELATED_COUNT);
-  if (!related.length) return null;
-
-  const section = createElement('section', 'product-details-related', '', { 'aria-labelledby': 'product-details-related' });
+function createRelated(block, product) {
+  const section = createElement('section', 'product-details-related', '', {
+    'aria-labelledby': 'product-details-related',
+    'aria-busy': 'true',
+  });
   const list = createElement('ul', 'product-details-related-list');
-  list.append(...related.map((item) => createProductCard(item, { detailed: true })));
+  list.append(...Array.from({ length: RELATED_COUNT }, createProductSkeleton));
   section.append(createElement('h2', '', 'You may also like', { id: 'product-details-related' }), list);
-  return section;
+  block.append(section);
+
+  const load = async () => {
+    let products;
+    try {
+      products = await getProducts();
+    } catch (error) {
+      section.removeAttribute('aria-busy');
+      list.replaceWith(createElement(
+        'p',
+        'text-muted',
+        'Related products could not be loaded. Please refresh to try again.',
+        { role: 'status' },
+      ));
+      return;
+    }
+
+    const related = products
+      .filter((item) => item.path !== product.path && item.sku !== product.sku
+        && slugify(item.category) === slugify(product.category))
+      .slice(0, RELATED_COUNT);
+    if (!related.length) {
+      section.remove();
+      return;
+    }
+    list.replaceChildren(...related.map((item) => createProductCard(item, { detailed: true })));
+    section.removeAttribute('aria-busy');
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    load();
+  }, { rootMargin: '200px' });
+  observer.observe(section);
 }
 
 function showMessage(block, text) {
   const message = createElement('div', 'product-details-empty');
   const link = createElement('a', 'button primary', 'Continue shopping', { href: ROUTES.shop });
-  message.append(createElement('p', '', text), link);
+  message.append(createElement('p', '', text, { role: 'alert' }), link);
   block.replaceChildren(message);
 }
 
-export default async function decorate(block) {
-  block.setAttribute('aria-busy', 'true');
+function addProductSchema(product) {
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    sku: product.sku,
+    category: product.category,
+    description: product.description,
+    image: product.image,
+    offers: {
+      '@type': 'Offer',
+      url: window.location.href,
+      priceCurrency: 'INR',
+      price: product.price,
+      availability: product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+    },
+  };
+  if (product.rating && product.reviews) {
+    schema.aggregateRating = {
+      '@type': 'AggregateRating',
+      ratingValue: product.rating,
+      reviewCount: product.reviews,
+    };
+  }
+  document.head.querySelector('script[data-product-schema]')?.remove();
+  const script = createElement('script', '', JSON.stringify(schema), {
+    type: 'application/ld+json',
+    'data-product-schema': '',
+  });
+  document.head.append(script);
+}
 
-  let products = [];
+export default function decorate(block) {
+  const fields = readBlockConfig(block);
+  Object.entries(fields).forEach(([key, value]) => {
+    if (Array.isArray(value)) {
+      fields[key] = key === 'image' ? value[0] : value.join(key === 'description' ? '\n\n' : ', ');
+    }
+  });
   let product;
   try {
-    products = await getProducts();
-    const path = window.location.pathname.replace(/\/$/, '');
-    product = products.find((item) => item.path === path);
-  } catch (e) {
-    products = [];
+    product = normalizeProduct({ ...fields, path: window.location.pathname });
+  } catch (error) {
+    showMessage(block, error.message);
+    return;
   }
-  block.removeAttribute('aria-busy');
-
-  if (!product) {
-    showMessage(block, 'We could not find that product.');
+  if (!product.name || !String(fields['product-id'] || fields.sku || '').trim()) {
+    showMessage(
+      block,
+      'Product details are incomplete. Please provide product-name, product-id and a valid product-price in the product-details block.',
+    );
     return;
   }
 
   document.title = `${product.name} | ${SITE_NAME}`;
+  addProductSchema(product);
 
   const layout = createElement('div', 'product-details-layout');
   layout.append(createGallery(product), createInfo(product));
   block.replaceChildren(createBreadcrumb(product), layout);
 
-  const related = createRelated(product, products);
-  if (related) block.append(related);
+  if (product.category) createRelated(block, product);
 }

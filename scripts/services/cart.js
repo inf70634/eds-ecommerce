@@ -32,21 +32,27 @@ export function getCartSubtotal() {
 }
 
 export function addToCart(product, quantity = 1) {
+  if (product.stock <= 0) {
+    announce(`${product.name} is out of stock.`);
+    return;
+  }
   const items = getCart();
   let item = items.find((entry) => entry.sku === product.sku);
   if (!item) {
     item = {
       sku: product.sku,
-      name: product.name,
-      price: product.price,
-      image: product.image,
-      alt: product.alt,
-      link: product.link,
-      stock: product.stock,
       quantity: 0,
     };
     items.push(item);
   }
+  Object.assign(item, {
+    name: product.name,
+    price: product.price,
+    image: product.image,
+    alt: product.alt,
+    link: product.link,
+    stock: product.stock,
+  });
   item.quantity = limitToStock(item.quantity + quantity, product.stock);
   if (!saveCart(items)) return;
   const count = countItems(items);

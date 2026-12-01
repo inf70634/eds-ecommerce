@@ -1,4 +1,3 @@
-import { createOptimizedPicture } from './aem.js';
 import { INDEX_PAGE_LIMIT, LISTING_FALLBACK_COLUMNS, LISTING_ROWS } from './constants.js';
 
 const priceFormat = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
@@ -131,10 +130,48 @@ export function fetchSheet(name) {
   return sheetCache.get(name);
 }
 
-export function appendImage(wrapper, src, alt = '', width = 750) {
-  const picture = createOptimizedPicture(src, alt, false, [{ width: String(width) }]);
-  const img = picture.querySelector('img');
-  img.addEventListener('error', () => picture.remove(), { once: true });
-  img.addEventListener('load', () => wrapper.classList.add('is-loaded'), { once: true });
-  wrapper.append(picture);
+function getImageSrc(src, width) {
+  try {
+    const url = new URL(src, window.location.href);
+    const internal = url.hostname === window.location.hostname
+      || /\.aem\.(page|live)$/.test(url.hostname);
+    if (!internal) return { src, internal: false };
+    const build = (w) => `${url.pathname}?width=${w}&format=webply&optimize=medium`;
+    return {
+      src: build(width),
+      srcset: `${build(Math.round(width / 2))} ${Math.round(width / 2)}w, ${build(width)} ${width}w`,
+      internal: true,
+    };
+  } catch (e) {
+    return { src, internal: false };
+  }
+}
+
+const CARD_SIZES = '(min-width: 1200px) 25vw, (min-width: 600px) 50vw, 100vw';
+
+/**
+ * Adds an <img> to the wrapper.
+ * @param {Element} wrapper Element with a fixed aspect ratio (avoids layout shift)
+ * @param {string} src Image URL
+ * @param {string} alt Alternative text
+ * @param {number} width Largest rendition width
+ * @param {{priority?: boolean, sizes?: string}} options priority marks the LCP image
+ */
+export function appendImage(wrapper, src, alt = '', width = 750, options = {}) {
+  const { priority = false, sizes = CARD_SIZES } = options;
+  const image = getImageSrc(src, width);
+  const img = createElement('img', '', '', {
+    src: image.src,
+    alt,
+    loading: priority ? 'eager' : 'lazy',
+    decoding: priority ? 'sync' : 'async',
+    referrerpolicy: 'no-referrer',
+  });
+  if (priority) img.setAttribute('fetchpriority', 'high');
+  if (image.srcset) {
+    img.srcset = image.srcset;
+    img.sizes = sizes;
+  }
+  img.addEventListener('error', () => img.remove(), { once: true });
+  wrapper.append(img);
 }

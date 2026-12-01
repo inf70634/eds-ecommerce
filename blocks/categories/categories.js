@@ -8,7 +8,7 @@ function createCard({
   const item = createElement('li', 'categories-card has-link');
 
   const picture = createElement('div', 'categories-card-image');
-  if (image) appendImage(picture, image);
+  if (image) appendImage(picture, image, '', 750, { sizes: '(min-width: 900px) 24vw, (min-width: 600px) 33vw, 70vw' });
 
   const anchor = createElement('a', '', name);
   anchor.href = link;
@@ -27,7 +27,13 @@ export default async function decorate(block) {
   try {
     categories = await getCategories();
   } catch (e) {
-    categories = [];
+    block.replaceChildren(createElement(
+      'p',
+      'text-muted',
+      'Categories could not be loaded. Please refresh to try again.',
+      { role: 'alert' },
+    ));
+    return;
   }
 
   if (!categories.length) {

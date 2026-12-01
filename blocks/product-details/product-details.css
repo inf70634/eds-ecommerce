@@ -52,6 +52,12 @@
   font-weight: 500;
 }
 
+.product-details .product-details-description {
+  margin: 0;
+  color: var(--color-grey-700, inherit);
+  line-height: 1.6;
+}
+
 .product-details .product-details-colors {
   display: flex;
   align-items: center;
@@ -184,4 +190,8 @@
   .product-details .product-details-related-list {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
+
+.product-details[aria-busy='true'] {
+  min-height: 80vh;
 }

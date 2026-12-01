@@ -1,23 +1,6 @@
 import createProductCard from '../../scripts/components/product-card.js';
 import searchSite from '../../scripts/services/search.js';
-import { appendImage, createElement, getPageSize } from '../../scripts/utils.js';
-
-function createPageCard(page) {
-  const card = createElement('li', 'search-page-card');
-  if (page.image) {
-    const image = createElement('div', 'search-page-image');
-    appendImage(image, page.image, '', 600);
-    card.append(image);
-  }
-  const body = createElement('div', 'search-page-body');
-  const title = createElement('h3');
-  title.append(createElement('a', '', page.title || page.path, { href: page.path }));
-  body.append(title);
-  if (page.category) body.append(createElement('p', 'search-page-category', page.category));
-  if (page.description) body.append(createElement('p', 'text-muted', page.description));
-  card.append(body);
-  return card;
-}
+import { createElement, getPageSize } from '../../scripts/utils.js';
 
 function createResults(label, result, createCard, className) {
   const section = createElement('section', 'search-result-section');
@@ -54,14 +37,14 @@ function createResults(label, result, createCard, className) {
 
 export default function decorate(block) {
   const form = createElement('form', 'search-form', '', { role: 'search' });
-  const label = createElement('label', '', 'Find your next plant or explore plant care');
+  const label = createElement('label', '', 'Find your next plant');
   const input = createElement('input', '', '', {
     type: 'search',
     name: 'q',
-    placeholder: 'Try Monstera, a SKU or watering',
+    placeholder: 'Try Monstera or a SKU',
     maxlength: '100',
     autocomplete: 'off',
-    'aria-label': 'Search products, guides and pages',
+    'aria-label': 'Search products',
   });
   label.append(input);
   const submit = createElement('button', 'button accent', 'Search', { type: 'submit' });
@@ -79,7 +62,7 @@ export default function decorate(block) {
     results.replaceChildren();
     if (!query) {
       results.removeAttribute('aria-busy');
-      status.textContent = 'Enter a product name, SKU or plant-care topic to get started.';
+      status.textContent = 'Enter a product name or SKU to get started.';
       return;
     }
     results.setAttribute('aria-busy', 'true');
@@ -89,12 +72,10 @@ export default function decorate(block) {
       if (currentRequest !== requestId) return;
       results.append(
         createResults('Products', data.products, (product) => createProductCard(product), 'search-products'),
-        createResults('Guides & pages', data.pages, createPageCard, 'search-pages'),
       );
-      const count = data.products.items.length + data.pages.items.length;
-      const hasErrors = data.products.error || data.pages.error;
-      status.textContent = hasErrors
-        ? `${count} results for "${query}". Some search sources are unavailable; see below.`
+      const count = data.products.items.length;
+      status.textContent = data.products.error
+        ? `Products could not be loaded for "${query}".`
         : `${count} ${count === 1 ? 'result' : 'results'} for "${query}".`;
     } catch (error) {
       if (currentRequest !== requestId) return;

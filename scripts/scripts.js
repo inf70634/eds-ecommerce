@@ -75,7 +75,8 @@ function buildWidgetAutoBlocks(main) {
 }
 
 /**
- * Adds the commerce block to product and category pages, whose content is only metadata.
+ * Adds missing commerce blocks on product and category pages.
+ * Product pages supply their details through authored product-details rows.
  * Runs on the page itself, not on header/footer fragments.
  * @param {Element} main The container element
  */
@@ -189,6 +190,10 @@ async function loadEager(doc) {
   if (main) {
     main.classList.toggle('page-cards', window.location.pathname !== ROUTES.home);
     buildCommerceAutoBlocks(main);
+    if ([ROUTES.cart, ROUTES.checkout, ROUTES.account].includes(window.location.pathname.replace(/\/$/, ''))) {
+      // The blocks need this sheet before rendering, so fetch it alongside their scripts
+      loadCSS(`${window.hlx.codeBasePath}/styles/commerce.css`);
+    }
     decorateMain(main);
     document.body.classList.add('appear');
     await loadSection(main.querySelector('.section'), waitForFirstImage);

@@ -69,7 +69,14 @@ export default async function decorate(block) {
   try {
     products = (await getProducts()).filter((product) => product.bestseller);
   } catch (e) {
-    products = [];
+    block.removeAttribute('aria-busy');
+    block.replaceChildren(createElement(
+      'p',
+      'text-muted',
+      'Best sellers could not be loaded. Please refresh to try again.',
+      { role: 'alert' },
+    ));
+    return;
   }
   block.removeAttribute('aria-busy');
 

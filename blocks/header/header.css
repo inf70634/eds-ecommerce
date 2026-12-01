@@ -1,8 +1,14 @@
+header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
 header .nav-wrapper {
   background-color: var(--background-color);
   width: 100%;
   z-index: 2;
-  position: fixed;
+  position: relative;
 }
 
 header nav {
@@ -31,8 +37,8 @@ header nav[aria-expanded='true'] {
 }
 
 @media (width >= 900px) {
-  header .nav-wrapper {
-    position: relative;
+  header {
+    position: static;
   }
 
   header nav {

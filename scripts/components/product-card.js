@@ -5,9 +5,9 @@ import { appendImage, createElement, formatPrice } from '../utils.js';
 
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.3 4 6.3 4c2.2 0 3.6 1.2 4.4 2.4h2.6C14.1 5.2 15.5 4 17.7 4c4 0 5.9 4.4 4.3 7.7C19.5 16.4 12 21 12 21z"/></svg>';
 
-function createImage(product) {
+function createImage(product, priority) {
   const wrapper = createElement('div', 'product-card-image');
-  if (product.image) appendImage(wrapper, product.image, product.alt);
+  if (product.image) appendImage(wrapper, product.image, product.alt, 750, { priority });
   if (product.isNew) wrapper.append(createElement('span', 'badge product-card-badge', 'New'));
   return wrapper;
 }
@@ -73,12 +73,14 @@ function createAddToCart(product) {
   return button;
 }
 
-export default function createProductCard(product, { detailed = false } = {}) {
+export default function createProductCard(product, {
+  detailed = false, priority = false, headingLevel = 3,
+} = {}) {
   const card = createElement('li', 'product-card');
-  card.append(createImage(product));
+  card.append(createImage(product, priority));
 
   const body = createElement('div', 'product-card-body');
-  const title = createElement('h3', 'product-card-name');
+  const title = createElement(`h${headingLevel}`, 'product-card-name');
   if (product.link) {
     card.classList.add('has-link');
     const link = createElement('a', '', product.name);

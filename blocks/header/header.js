@@ -226,7 +226,10 @@ function setupAnnouncement(nav) {
     'aria-label': 'Close announcement',
   });
   close.innerHTML = '<span aria-hidden="true">&times;</span>';
-  close.addEventListener('click', () => announcement.remove());
+  close.addEventListener('click', () => {
+    announcement.closest('header').style.minHeight = 'var(--nav-height)';
+    announcement.remove();
+  });
   announcement.append(close);
   return announcement;
 }

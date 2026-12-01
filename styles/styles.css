@@ -104,7 +104,20 @@ body.appear {
 }
 
 header {
-  min-height: var(--nav-height);
+  /* Nav plus the announcement bar, so the page does not shift when the header loads */
+  min-height: calc(var(--nav-height) + 64px);
+}
+
+@media (width >= 600px) {
+  header {
+    min-height: calc(var(--nav-height) + 40px);
+  }
+}
+
+@media (width >= 900px) {
+  header {
+    min-height: calc(var(--nav-height) + 36px);
+  }
 }
 
 header .header,

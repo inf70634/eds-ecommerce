@@ -1,5 +1,5 @@
-# Your Project's Title...
-Your project's description...
+# Planted eCommerce
+Adobe Edge Delivery Services storefront for the eds-ecommerce capstone.
 
 ## Environments
 - Preview: https://main--eds-ecommerce--inf70634.aem.page/

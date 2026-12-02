@@ -1,0 +1,94 @@
+:is(.cart, .checkout, .account) .commerce-layout {
+  display: grid;
+  gap: var(--space-xl);
+  align-items: start;
+}
+
+:is(.cart, .checkout, .account) .commerce-summary {
+  min-width: 0;
+  border: 1px solid var(--color-grey-200);
+  border-radius: var(--radius-card);
+  padding: var(--space-l);
+}
+
+:is(.cart, .checkout, .account) .commerce-summary h2 {
+  margin-top: 0;
+  font-size: var(--heading-font-size-s);
+}
+
+:is(.cart, .checkout, .account) .commerce-summary-items {
+  display: grid;
+  gap: var(--space-m);
+  padding: 0;
+  list-style: none;
+}
+
+:is(.cart, .checkout, .account) .commerce-summary-items li,
+:is(.cart, .checkout, .account) .commerce-total {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-m);
+  overflow-wrap: anywhere;
+}
+
+:is(.cart, .checkout, .account) .commerce-total {
+  border-top: 1px solid var(--color-grey-200);
+  padding-top: var(--space-m);
+  margin-bottom: 20px;
+}
+
+:is(.cart, .checkout, .account) .commerce-notice {
+  border-radius: var(--radius-s);
+  padding: var(--space-m);
+  background: var(--surface-soft-color);
+  font-size: var(--body-font-size-xs);
+}
+
+:is(.cart, .checkout, .account) .commerce-message {
+  overflow-wrap: anywhere;
+}
+
+:is(.cart, .checkout, .account) .commerce-message:empty {
+  display: none;
+}
+
+:is(.cart, .checkout, .account) .commerce-fields {
+  display: grid;
+  gap: var(--space-m);
+  margin-bottom: 20px;
+}
+
+:is(.cart, .checkout, .account) .commerce-field {
+  display: grid;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+:is(.cart, .checkout, .account) .commerce-field input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--color-grey-500);
+  border-radius: var(--radius-s);
+  padding: var(--space-s) var(--space-m);
+  background: var(--background-color);
+  color: var(--text-color);
+  font: inherit;
+}
+
+:is(.cart, .checkout, .account) .commerce-field input:focus-visible {
+  outline: 2px solid var(--text-color);
+  outline-offset: 2px;
+}
+
+:is(.cart, .checkout, .account) .commerce-empty,
+:is(.cart, .checkout, .account) .commerce-confirmation {
+  padding: var(--space-l) 0;
+  overflow-wrap: anywhere;
+}
+
+@media (width >= 900px) {
+  :is(.cart, .checkout) .commerce-layout {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}

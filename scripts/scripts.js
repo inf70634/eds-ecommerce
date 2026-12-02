@@ -11,6 +11,7 @@ import {
   loadCSS,
   buildBlock,
 } from './aem.js';
+import { CATEGORIES_PATH, PRODUCTS_PATH, ROUTES } from './constants.js';
 
 if (window.trustedTypes && window.trustedTypes.createPolicy) {
   const innerTT = window.trustedTypes.createPolicy('tt-inner', {
@@ -71,6 +72,24 @@ function buildWidgetAutoBlocks(main) {
       link.replaceWith(widgetBlock);
     }
   });
+}
+
+/**
+ * Adds missing commerce blocks on product and category pages.
+ * Product pages supply their details through authored product-details rows.
+ * Runs on the page itself, not on header/footer fragments.
+ * @param {Element} main The container element
+ */
+function buildCommerceAutoBlocks(main) {
+  const { pathname } = window.location;
+  const block = [
+    [`${PRODUCTS_PATH}/`, 'product-details'],
+    [`${CATEGORIES_PATH}/`, 'product-listing'],
+  ].find(([prefix]) => pathname.startsWith(prefix));
+  if (!block || main.querySelector(`.${block[1]}`)) return;
+  const section = document.createElement('div');
+  section.append(buildBlock(block[1], ''));
+  main.append(section);
 }
 
 /**
@@ -161,9 +180,20 @@ export function decorateMain(main) {
  */
 async function loadEager(doc) {
   document.documentElement.lang = 'en';
+  const lcpImage = doc.querySelector('main img');
+  if (lcpImage) {
+    lcpImage.setAttribute('fetchpriority', 'high');
+    lcpImage.loading = 'eager';
+  }
   decorateTemplateAndTheme();
   const main = doc.querySelector('main');
   if (main) {
+    main.classList.toggle('page-cards', window.location.pathname !== ROUTES.home);
+    buildCommerceAutoBlocks(main);
+    if ([ROUTES.cart, ROUTES.checkout, ROUTES.account].includes(window.location.pathname.replace(/\/$/, ''))) {
+      // The blocks need this sheet before rendering, so fetch it alongside their scripts
+      loadCSS(`${window.hlx.codeBasePath}/styles/commerce.css`);
+    }
     decorateMain(main);
     document.body.classList.add('appear');
     await loadSection(main.querySelector('.section'), waitForFirstImage);

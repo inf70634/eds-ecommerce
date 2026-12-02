@@ -1,0 +1,94 @@
+.best-sellers .best-sellers-list {
+  --columns: 1;
+
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: var(--space-xl) var(--card-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.best-sellers .best-sellers-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+  margin-bottom: var(--space-l);
+}
+
+.best-sellers .best-sellers-filters {
+  display: flex;
+  gap: var(--space-s);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.best-sellers .best-sellers-filter {
+  flex: none;
+  min-height: 44px;
+  margin: 0;
+  border: 1px solid var(--color-grey-200);
+  border-radius: var(--radius-pill);
+  padding: 0 var(--space-m);
+  background-color: var(--background-color);
+  color: var(--text-color);
+  font-size: var(--body-font-size-xs);
+  cursor: pointer;
+}
+
+.best-sellers .best-sellers-filter:hover {
+  border-color: var(--text-color);
+}
+
+.best-sellers .best-sellers-filter[aria-pressed='true'] {
+  border-color: var(--text-color);
+  background-color: var(--text-color);
+  color: var(--background-color);
+}
+
+.best-sellers .best-sellers-filter:focus-visible {
+  outline: 2px solid var(--text-color);
+  outline-offset: 2px;
+}
+
+.best-sellers .best-sellers-list > li {
+  scroll-margin-top: calc(var(--nav-height) + var(--space-l));
+}
+
+.best-sellers .best-sellers-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-m);
+  margin-top: var(--space-xl);
+}
+
+.best-sellers .best-sellers-status {
+  margin: 0;
+  font-size: var(--body-font-size-xs);
+}
+
+.best-sellers .best-sellers-footer .button[hidden] {
+  display: none;
+}
+
+@media (width >= 600px) {
+  .best-sellers .best-sellers-list {
+    --columns: 2;
+  }
+}
+
+@media (width >= 900px) {
+  .best-sellers .best-sellers-list {
+    --columns: 3;
+  }
+}
+
+@media (width >= 1200px) {
+  .best-sellers .best-sellers-list {
+    --columns: 4;
+  }
+}

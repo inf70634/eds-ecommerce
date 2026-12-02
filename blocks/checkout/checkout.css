@@ -1,0 +1,12 @@
+.checkout .commerce-form {
+  min-width: 0;
+}
+
+.checkout .commerce-form h2 {
+  margin-top: 0;
+  font-size: var(--heading-font-size-s);
+}
+
+.checkout .commerce-confirmation .button {
+  white-space: normal;
+}

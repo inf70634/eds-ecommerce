@@ -1,0 +1,86 @@
+.sort-select {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  margin-left: auto;
+  font-size: var(--body-font-size-xs);
+}
+
+.sort-select label {
+  color: var(--dark-color);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.sort-select select {
+  width: 220px;
+  min-width: 0;
+  min-height: 48px;
+  border: 1px solid var(--color-grey-200);
+  border-radius: var(--radius-card);
+  padding: 10px var(--space-m);
+  background-color: var(--background-color);
+  color: var(--surface-dark-color);
+  box-shadow: 0 2px 6px rgb(31 42 28 / 5%);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.sort-select select:hover {
+  border-color: var(--surface-dark-color);
+}
+
+.sort-select select:focus-visible {
+  outline: 2px solid var(--surface-dark-color);
+  outline-offset: 3px;
+}
+
+@supports (appearance: base-select) {
+  .sort-select select,
+  .sort-select select::picker(select) {
+    appearance: base-select;
+  }
+
+  .sort-select select::picker(select) {
+    margin-block-start: var(--space-s);
+    border: 1px solid var(--color-grey-200);
+    border-radius: var(--radius-card);
+    padding: var(--space-xs);
+    background-color: var(--background-color);
+    box-shadow: 0 12px 32px rgb(31 42 28 / 14%);
+  }
+
+  .sort-select select::picker-icon {
+    margin-left: auto;
+    color: var(--surface-dark-color);
+  }
+
+  .sort-select select option {
+    gap: var(--space-s);
+    min-height: 44px;
+    border-radius: var(--radius-s);
+    padding: var(--space-s) 12px;
+    color: var(--surface-dark-color);
+    font-weight: 400;
+  }
+
+  .sort-select select option::checkmark {
+    order: 1;
+    margin-left: auto;
+    color: var(--surface-dark-color);
+  }
+
+  .sort-select select option:checked {
+    background-color: var(--surface-soft-color);
+    font-weight: 600;
+  }
+
+  .sort-select select option:hover,
+  .sort-select select option:focus-visible {
+    outline: 2px solid var(--surface-dark-color);
+    outline-offset: -2px;
+    background-color: var(--surface-soft-color);
+  }
+}

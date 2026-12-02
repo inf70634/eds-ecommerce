@@ -1,20 +1,103 @@
-footer {
-  background-color: var(--light-color);
+.footer {
+  border-top: 4px solid var(--accent-color);
+  background-color: var(--background-color);
+  color: var(--text-color);
   font-size: var(--body-font-size-xs);
 }
 
-footer .footer > div {
+.footer .footer-content {
+  box-sizing: border-box;
   margin: auto;
-  max-width: 1200px;
-  padding: 40px 24px 24px;
+  max-width: var(--content-max-width);
+  padding: var(--space-xl) var(--space-l) var(--space-l);
 }
 
-footer .footer p {
+.footer .footer-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xl);
+}
+
+.footer .footer-top > div {
+  min-width: 0;
+}
+
+.footer h2,
+.footer h3 {
+  margin: 0 0 var(--space-m);
+  color: var(--surface-dark-color);
+  font-size: var(--heading-font-size-s);
+}
+
+.footer p {
   margin: 0;
+  line-height: 1.6;
+}
+
+.footer p + p {
+  margin-top: var(--space-s);
+}
+
+.footer ul {
+  display: grid;
+  gap: var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer a:any-link {
+  color: var(--text-color);
+}
+
+.footer a:hover {
+  color: var(--surface-dark-color);
+  text-decoration: underline;
+}
+
+.footer a:focus-visible {
+  outline: 2px solid var(--surface-dark-color);
+  outline-offset: 4px;
+  border-radius: var(--radius-s);
+}
+
+.footer .footer-brand h2 {
+  font-size: var(--heading-font-size-xl);
+}
+
+.footer .footer-brand p {
+  max-width: 36ch;
+  color: var(--dark-color);
+}
+
+.footer .footer-bottom {
+  margin-top: var(--space-xl);
+  border-top: 1px solid var(--color-grey-200);
+  padding-top: var(--space-l);
+  color: var(--dark-color);
+}
+
+.footer .footer-error {
+  padding: var(--space-l);
+  color: var(--danger-color);
+}
+
+@media (width >= 600px) {
+  .footer .footer-top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer .footer-brand {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (width >= 900px) {
-  footer .footer > div {
-    padding: 40px 32px 24px;
+  .footer .footer-top {
+    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  }
+
+  .footer .footer-brand {
+    grid-column: auto;
   }
 }

@@ -1,25 +1,10 @@
 import createProductCard, { createProductSkeleton } from '../../scripts/components/product-card.js';
+import createSort from '../../scripts/components/sort-select.js';
 import { CATEGORIES_PATH, ROUTES, SORTS } from '../../scripts/constants.js';
 import { getCategories, getProducts } from '../../scripts/services/products.js';
 import {
   createElement, formatPrice, getPageSize, prefersReducedMotion, slugify,
 } from '../../scripts/utils.js';
-
-function createSort(id) {
-  const label = createElement('label', '', 'Sort by');
-  label.htmlFor = id;
-
-  const select = createElement('select', '', '', { id });
-  Object.entries(SORTS).forEach(([value, { label: text }]) => {
-    const option = createElement('option', '', text);
-    option.value = value;
-    select.append(option);
-  });
-
-  const wrapper = createElement('div', 'product-listing-sort');
-  wrapper.append(label, select);
-  return { wrapper, select };
-}
 
 function createFilters(categories, activeLink) {
   const group = createElement('nav', 'product-listing-filters', '', {

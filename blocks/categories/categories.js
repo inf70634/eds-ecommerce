@@ -2,14 +2,17 @@ import initCarousel from '../../scripts/components/carousel.js';
 import { getCategories } from '../../scripts/services/products.js';
 import { appendImage, createElement } from '../../scripts/utils.js';
 
-function createCard({ name, image, link, count }) {
+function createCard({
+  name, image, link, count,
+}) {
   const item = createElement('li', 'categories-card has-link');
 
   const picture = createElement('div', 'categories-card-image');
-  if (image)
+  if (image) {
     appendImage(picture, image, '', 750, {
       sizes: '(min-width: 900px) 24vw, (min-width: 600px) 33vw, 70vw',
     });
+  }
 
   const anchor = createElement('a', '', name);
   anchor.href = link;
